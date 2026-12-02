@@ -142,15 +142,17 @@ cal["me_matched"] = matched
 
 # final moment table (more replications)
 rows_m = [["Data", *[f"{v:.3f}" for v in mom_data], "--"]]
-designs = [("Original submission, S1 (legacy adoption)", {"calib": "legacy"}),
-           ("Original submission, S1M ($\\sigma_m=0.05$, i.i.d.)", {"calib": "legacy", "me_sd": 0.05}),
-           ("Revised baseline (calibrated adoption), no error", {})]
+# the uncalibrated (legacy) designs are simulated only for the macros of the comparison reported in the response to the referees;
+# they are not part of the table (every design is simulated with its own seed, so the other rows do not depend on them)
+legacy = [("legacy", {"calib": "legacy"}), ("legacy_me", {"calib": "legacy", "me_sd": 0.05})]
+designs = [("Baseline (calibrated adoption), no error", {})]
 designs += [(f"Calibrated, error {nm.replace('iid', 'i.i.d.')} (matched)", {**v["spec"], "sig_w_override": v["sig_w"]}) for nm, v in matched.items()]
 mom_tab = {}
-for lab, sp in designs:
+for lab, sp in legacy + designs:
     m = sim_moments(sp, R=500, seed=8)
     mom_tab[lab] = m
-    rows_m.append([lab, *[f"{v:.3f}" for v in m], f"{distance(m):.2f}"])
+    if lab not in dict(legacy):
+        rows_m.append([lab, *[f"{v:.3f}" for v in m], f"{distance(m):.2f}"])
 note = ("Moments of the adoption share. sd$_{tw}$: standard deviation after removing country and year means; sd$_{cce}$: standard deviation left after the "
         "CCE projection of each country series on $(1,\\bar y_t,\\bar{\\mathbf x}_t)$; sd$_{\\Delta}$ and ac$_{\\Delta}$: standard deviation and first-order autocorrelation of the "
         "two-way demeaned first difference; LP$_4$: two-way fixed-effects local projection of $d_{i,t+4}-d_{i,t-1}$ on $\\Delta d_{it}$ (response of the share to its own change). "
@@ -158,7 +160,7 @@ note = ("Moments of the adoption share. sd$_{tw}$: standard deviation after remo
         "``Matched'': the standard deviation of the deviations of the true share from its logistic path is chosen to bring the moments of the observed (error-ridden) share "
         "as close as possible to the data.")
 (TAB / "tab_calibration_moments.tex").write_text(tabular(rows_m, "lrrrrrr", header=[["Design", "sd$_{tw}$", "sd$_{cce}$", "sd$_\\Delta$", "ac$_\\Delta$", "LP$_4$", "Distance"]],
-                                                         midrules=[0, 3], note=note, resize=True), encoding="utf-8")
+                                                         midrules=[0, 1], note=note, resize=True), encoding="utf-8")
 
 # ---------------- (c) revisions across WDI releases ----------------
 vf = RAW / "wdi_vintages_inet.csv"
@@ -286,9 +288,9 @@ set_macros({"sdTw": f"{np.sqrt(V_tw_noctrl):.3f}", "sdCce": f"{np.sqrt(V_cce_noc
             "calSsd": f"{cal['adoption']['s_sd']:.3f}", "calRhoW": f"{cal['adoption']['rho_w']:.2f}", "calSigW": f"{cal['adoption']['sig_w']:.3f}",
             "devSd": f"{resid.std():.3f}", "devSdId": f"{resid_id.std():.3f}", "devAr": f"{ar_id:.2f}",
             "momSdTw": f"{mom_data[0]:.3f}", "momSdCce": f"{mom_data[1]:.3f}", "momSdDd": f"{mom_data[2]:.3f}", "momAcDd": f"{mom_data[3]:.2f}", "momLpFour": f"{mom_data[4]:.2f}",
-            "legacyAcDd": f"{mom_tab[designs[0][0]][3]:.2f}", "legacyMeAcDd": f"{mom_tab[designs[1][0]][3]:.2f}",
-            "legacyMeSdCce": f"{mom_tab[designs[1][0]][1]:.3f}", "legacyMeLpFour": f"{mom_tab[designs[1][0]][4]:.2f}",
-            "legacySdCce": f"{mom_tab[designs[0][0]][1]:.3f}"})
+            "legacyAcDd": f"{mom_tab['legacy'][3]:.2f}", "legacyMeAcDd": f"{mom_tab['legacy_me'][3]:.2f}",
+            "legacyMeSdCce": f"{mom_tab['legacy_me'][1]:.3f}", "legacyMeLpFour": f"{mom_tab['legacy_me'][4]:.2f}",
+            "legacySdCce": f"{mom_tab['legacy'][1]:.3f}"})
 cal["data_moments"] = dict(zip(MOM, mom_data.tolist()))
 CAL.write_text(json.dumps(cal, indent=1))
 print("reliability", relinfo, "V_tw", V_tw, "V_cce", V_cce, "ret_d", ret_d, "sigma_m matching the observed ratio", sm_match)

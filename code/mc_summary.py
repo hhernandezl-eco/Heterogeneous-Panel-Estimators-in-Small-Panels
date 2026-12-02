@@ -336,8 +336,8 @@ def main():
         ratio = np.median(b9[:, EST.index("CCE-MG")] / b9[:, EST.index("TWFE")])
         return {"order": order.mean(), "range": (rng_ >= emp_range).mean(), "full": full.mean(), "medrange": np.median(rng_), "allpos": (b > 0).all(1).mean(),
                 "ratio": ratio, "mom": np.nanmean(a["mom"], axis=0)}
-    me_lab = [("legacy_S1", "Original submission, no error", None), ("legacy_S1M", "Original submission, i.i.d.\\ 0.05", None),
-              ("iid0.01", "i.i.d., 0.01", "iid 0.01"), ("iid0.02", "i.i.d., 0.02", "iid 0.02"), ("iid0.03", "i.i.d., 0.03", "iid 0.03"), ("iid0.05", "i.i.d., 0.05", "iid 0.05"),
+    # the uncalibrated (legacy) cells enter only the macros below (comparison reported in the response to the referees), not the table
+    me_lab = [("iid0.01", "i.i.d., 0.01", "iid 0.01"), ("iid0.02", "i.i.d., 0.02", "iid 0.02"), ("iid0.03", "i.i.d., 0.03", "iid 0.03"), ("iid0.05", "i.i.d., 0.05", "iid 0.05"),
               ("ar0.5_0.02", "AR(0.5), 0.02", "AR(0.5) 0.02"), ("ar0.9_0.02", "AR(0.9), 0.02", "AR(0.9) 0.02"), ("ar0.9_0.03", "AR(0.9), 0.03", "AR(0.9) 0.03"),
               ("ar0.9_0.05", "AR(0.9), 0.05", "AR(0.9) 0.05"), ("interp0.02", "Interpolated, 0.02", "interp. 0.02"), ("interp0.05", "Interpolated, 0.05", "interp. 0.05")]
     rows = []
@@ -356,7 +356,7 @@ def main():
             "from the data (Table~\\ref{tab:calib}); the moments of the true share are re-matched for each error process. Ratio: median of the CCE-MG/TWFE ratio of the estimates "
             f"(observed in the data: {emp['CCE-MG'] / emp['Two-way FE']:.2f}). Order: \\% of replications in which the three CCE-type estimates are all below TWFE, pooled DOLS and PMG, as in the data.")
     (TAB / "tab_mc_megrid.tex").write_text(tabular(rows, "lrrrrrrrrr", header=[["Error process", "Distance", "CCE--MG", "CCE--P", "CS--DL", "TWFE", "DOLS pooled", "PMG", "Ratio", "Order \\%"]],
-                                                   midrules=[2], note=note, resize=True), encoding="utf-8")
+                                                   midrules=[0], note=note, resize=True), encoding="utf-8")
     set_macros({f"meDist{nm}": f"{mm[k]['dist']:.2f}" for k, nm in (("iid 0.01", "IidOne"), ("iid 0.02", "IidTwo"), ("iid 0.05", "IidFive"), ("AR(0.9) 0.05", "ArFive"),
                                                                      ("AR(0.9) 0.02", "ArTwo"), ("interp. 0.02", "InterpTwo")) if k in mm})
     pt0 = pattern("core", "S1_T24")
