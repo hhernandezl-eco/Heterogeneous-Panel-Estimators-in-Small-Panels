@@ -35,13 +35,13 @@ for K in (1, 2, 3):
     rows.append([f"{K}", f"{a['Wbar']:.2f}", f"{a['Ztilde']:.2f}", f"{a['p_Ztilde']:.3f}", f"{a['p_boot']:.3f}",
                  f"{b['Wbar']:.2f}", f"{b['Ztilde']:.2f}", f"{b['p_Ztilde']:.3f}", f"{b['p_boot']:.3f}"])
     print(K, {k: round(v, 3) for k, v in a.items() if k != "W_units"}, "||", {k: round(v, 3) for k, v in b.items() if k != "W_units"})
-note = (f"Dumitrescu and Hurlin (2012) tests on first differences net of year means ($N={N}$, $T={T}$). $K$ = number of lags. $\\bar W$ = average of the individual Wald statistics; "
+note = (f"Dumitrescu and Hurlin (2012) tests on first differences net of year means ($N={N}$, $T={T}$). Lags = number of lags of both variables. $\\bar W$ = average of the individual Wald statistics; "
         f"$\\tilde Z$ = standardised statistic for fixed $T$ (analytical, two-sided p-value); Boot.\\ $p$ = bootstrap p-value of $\\bar W$ ({B} replications, "
         "residuals resampled jointly across countries to preserve cross-sectional dependence). H$_0$: no country exhibits Granger causality.")
 (TAB / "tab_causality.tex").write_text(tabular(
     rows, "lcccccccc",
     header=[["", "\\multicolumn{4}{c}{Internet $\\not\\rightarrow$ GDP growth}", "\\multicolumn{4}{c}{GDP growth $\\not\\rightarrow$ Internet}"],
-            ["$K$", "$\\bar W$", "$\\tilde Z$", "$p$", "Boot.\\ $p$", "$\\bar W$", "$\\tilde Z$", "$p$", "Boot.\\ $p$"]], note=note), encoding="utf-8")
+            ["Lags", "$\\bar W$", "$\\tilde Z$", "$p$", "Boot.\\ $p$", "$\\bar W$", "$\\tilde Z$", "$p$", "Boot.\\ $p$"]], note=note), encoding="utf-8")
 
 a1, b1 = store[1]; a2, b2 = store[2]
 set_macros({"dhFwdPOne": f"{a1['p_boot']:.3f}", "dhRevPOne": f"{b1['p_boot']:.3f}",
@@ -57,7 +57,7 @@ for ax, (nm, st) in zip(axs, [("Internet $\\to$ GDP growth", a1), ("GDP growth $
     ax.barh(range(N), w[o], color=ps.BLUE, height=0.7)
     ax.axvline(3.84, color=ps.ORANGE, lw=1.2, label="5% critical value ($\\chi^2_1$)")
     ax.set_yticks(range(N)); ax.set_yticklabels([ids[i] for i in o], fontsize=7)
-    ax.set_xlabel("Individual Wald statistic ($K=1$)")
+    ax.set_xlabel("Individual Wald statistic (one lag)")
     ax.set_title(nm + " (sorted)", fontsize=9)
     ax.legend(loc="lower right")
 fig.tight_layout()

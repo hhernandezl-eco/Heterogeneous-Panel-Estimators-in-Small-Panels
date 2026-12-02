@@ -607,11 +607,21 @@ def main():
     sc_plot = ["S1", "S1H", "S1F", "S1M", "S1P", "S1R", "S4"]
     fig, ax = plt.subplots(figsize=(6.8, 3.9))
     XL = (-0.40, 0.75)
+    outside = []
     for k_, e in enumerate(EST):
         xs = np.array([stats("core", f"{s_}_T24", e)["bias"] for s_ in sc_plot])
         ys = np.arange(len(sc_plot)) + (k_ - 4) * 0.045            # small vertical jitter so that coinciding points stay visible
         inside = (xs >= XL[0]) & (xs <= XL[1])
         ax.plot(xs[inside], ys[inside], "o", color=COL[e], ms=4.5, label=e)
+        # points beyond the axis: an arrow at the edge of the axis with the value, and a list for the caption
+        for x_, y_, s_ in zip(xs, ys, sc_plot):
+            if np.isfinite(x_) and not XL[0] <= x_ <= XL[1]:
+                left = x_ < XL[0]
+                xe = XL[0] + 0.01 if left else XL[1] - 0.01
+                ax.plot(xe, y_, "<" if left else ">", color=COL[e], ms=5.5)
+                ax.annotate(f"{e} " + f"{x_:+.2f}".replace("-", "−"), (xe, y_), xytext=(6 if left else -6, 0), textcoords="offset points",
+                            ha="left" if left else "right", va="center", fontsize=6.5, color=ps.DARK)
+                outside.append(f"{e} in {s_} (mean bias ${x_:+.2f}$)")
     ax.axvline(0, color=ps.DARK, lw=0.8)
     ax.set_yticks(range(len(sc_plot))); ax.set_yticklabels([SC_LAB[s_] for s_ in sc_plot], fontsize=7.5)
     ax.set_xlim(*XL)
@@ -620,6 +630,7 @@ def main():
     fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=5, fontsize=6.8, bbox_to_anchor=(0.55, -0.02))
     fig.tight_layout(rect=(0, 0.09, 1, 1))
     ps.save(fig, FIG / "fig_mc_hetero.pdf")
+    set_macros({"mcHetOutside": "; ".join(outside) if outside else "none"})
 
     fig, ax = plt.subplots(figsize=(4.8, 3.0))
     cols = {"S1N": ps.GREEN, "S1": ps.BLUE, "S2H": ps.GREY, "S3": ps.ORANGE}

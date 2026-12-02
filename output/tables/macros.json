@@ -265,6 +265,7 @@
  "maxtPowSOne": "68",
  "maxtPowSOneH": "25",
  "maxtPowSTwoH": "29",
+ "mcHetOutside": "MG in S1H (mean bias $-0.62$)",
  "mcReps": "2\\,000",
  "mcRepsOther": "1\\,000",
  "mcSaCceBiasTlarge": "+0.05",
