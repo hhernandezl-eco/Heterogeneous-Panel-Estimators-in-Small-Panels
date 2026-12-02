@@ -1,6 +1,7 @@
 """Check every DOI in the bibliography against Crossref (title, first author, year, journal, volume, pages).
 
-Usage: python tests/check_references.py <path/to/references.bib> [output.md]
+Usage: python tests/check_references.py <path/to/references.bib> [output.md] [main.bbl]
+       (with main.bbl, only the references cited in the article are checked)
 Writes a Markdown report; entries without a DOI (books, data sets) are listed for manual checking.
 No personal information is sent: requests carry a generic user agent only.
 """
@@ -33,8 +34,19 @@ def norm(s):
     return re.sub(r"[^a-z0-9 ]", "", s.lower()).strip()
 
 
-def main(bib, out_md):
+def cited_keys(bbl):
+    """Keys of the references actually printed in the article (from the BibTeX .bbl file)."""
+    txt = Path(bbl).read_text(encoding="utf-8")
+    return [m.group(1) for m in re.finditer(r"\\bibitem\s*(?:\[(?:[^\[\]]|\[[^\]]*\])*\])?\s*\{([^}]+)\}", txt)]
+
+
+def main(bib, out_md, bbl=None):
     entries = parse_bib(Path(bib).read_text(encoding="utf-8"))
+    scope = "all entries of the .bib file"
+    if bbl:
+        keys = set(cited_keys(bbl))
+        entries = [e for e in entries if e[1] in keys]
+        scope = f"the {len(keys)} references cited in the article (from `{Path(bbl).name}`)"
     rows, problems, nodoi = [], [], []
     for typ, key, f in entries:
         doi = f.get("doi")
@@ -70,7 +82,8 @@ def main(bib, out_md):
                             f"volume {f.get('volume')} vs {m.get('volume')}, pages {pg_bib} vs {pg_cr}; Crossref title: {t_cr}")
         rows.append((key, doi, status, f"{sim:.2f}", (m.get("container-title") or [""])[0], f"{m.get('volume', '')}", f"{pg_cr}"))
         time.sleep(0.2)
-    lines = ["# Bibliography check against Crossref", "", f"Source: `{bib}`; {len(entries)} entries, {len(rows)} with DOI.", "",
+    lines = ["# Bibliography check against Crossref", "", f"Source: `{bib}`; scope: {scope}: {len(entries)} entries, {len(rows)} with DOI, "
+             f"{len(nodoi)} without DOI.", "",
              "| Key | DOI | Status | Title similarity | Journal (Crossref) | Vol. | Pages |", "|---|---|---|---|---|---|---|"]
     lines += [f"| {a} | {b} | {c} | {d} | {e} | {g} | {h} |" for a, b, c, d, e, g, h in rows]
     lines += ["", "## Entries flagged for attention", ""] + ([f"- {p}" for p in problems] or ["- none"])
@@ -80,4 +93,4 @@ def main(bib, out_md):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "reference_check.md")
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "reference_check.md", sys.argv[3] if len(sys.argv) > 3 else None)
