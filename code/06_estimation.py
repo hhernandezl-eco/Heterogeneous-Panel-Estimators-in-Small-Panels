@@ -143,7 +143,7 @@ rows.append(["Effective observations"] + [str(eff[c]) for c in order])
 set_macros({"effDolsPooled": eff["DOLS pooled"], "effDiff": N * (T - 1), "nObs": N * T})
 note = ("Dependent variable: ln GDP per capita; $N=" + str(N) + "$ countries, $T=" + str(T) + "$ years. FMOLS: group-mean fully modified OLS (Pedroni 2000), Bartlett bandwidth 2. "
         "DOLS pooled: Kao--Chiang with one lead and one lag of the differenced regressors, country-clustered s.e. DOLS-GM (0,0): group-mean DOLS with contemporaneous differences only (no leads or lags; see Table~\\ref{Stab:specs} for the versions with leads and lags). "
-        "For pooled DOLS the last-but-one row gives the wild-cluster bootstrap $p$-value (Webb weights, 999 draws) of the Internet slope. "
+        "For pooled DOLS, the row `Wild-cluster bootstrap $p$, Internet' gives the wild-cluster bootstrap $p$-value (Webb weights, 999 draws) of the Internet slope. "
         "PMG/MG: ARDL(1,1,1,1,1) in error-correction form (long-run coefficients $\\theta$; PMG imposes common $\\theta$, MG averages country estimates); the PMG standard errors "
         "come from the concentrated likelihood at the highest maximum found from " + str(6 + N_RANDOM) + " starting values (Table~\\ref{tab:pmgmodes}). CCE-MG/CCE-P: common correlated effects (Pesaran 2006) in levels; CS-DL: cross-sectionally augmented distributed lag "
         "(Chudik et al.\\ 2016). Group-mean s.e.\\ are nonparametric. Estimators marked ``Year means'' use data net of cross-sectional means. "
@@ -208,7 +208,7 @@ for ax, nm in zip(axs, ["FMOLS-GM", "CCE-MG"]):
     ax.axvline(0, color=ps.DARK, lw=0.7)
     ax.axvline(est[nm]["b"][J_INET], color=ps.ORANGE, lw=1.4, label=f"Group mean = {est[nm]['b'][J_INET]:.2f}")
     ax.set_yticks(range(N)); ax.set_yticklabels([ids[i] for i in o], fontsize=7)
-    ax.set_title(nm.replace("-", "--"))
+    ax.set_title(nm.replace("-", "\u2013"))
     ax.set_xlabel("Country-specific long-run coefficient")
     ax.legend(loc="lower right")
 ps.save(fig, FIG / "fig_country_lr.pdf")
@@ -360,14 +360,14 @@ ax = axs[0]
 ax.fill_between(irf.h, irf.b - TC * irf.se, irf.b + TC * irf.se, color=ps.BLUE, alpha=0.18)
 ax.plot(irf.h, irf.b, "o-", color=ps.BLUE, ms=4)
 ax.axhline(0, color=ps.DARK, lw=0.8)
-ax.set_xlabel("Years after the shock ($h$)")
+ax.set_xlabel("Years after the change ($h$)")
 ax.set_ylabel("Cumulative response of ln GDPpc")
 ax.set_title("(a) GDP per capita", fontsize=8.5)
 ax = axs[1]
 ax.fill_between(irf.h, irf.bx - TC * irf.sex, irf.bx + TC * irf.sex, color=ps.ORANGE, alpha=0.18)
 ax.plot(irf.h, irf.bx, "o-", color=ps.ORANGE, ms=4)
 ax.axhline(0, color=ps.DARK, lw=0.8)
-ax.set_xlabel("Years after the shock ($h$)")
+ax.set_xlabel("Years after the change ($h$)")
 ax.set_ylabel("Cumulative response of Internet share")
 ax.set_title("(b) Internet-use share", fontsize=8.5)
 ax = axs[2]

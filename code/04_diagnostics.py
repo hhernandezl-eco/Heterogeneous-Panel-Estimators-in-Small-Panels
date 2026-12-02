@@ -47,7 +47,7 @@ cvd = E.cips_test(np.diff(Z["ln_gdppc"], axis=1), 0, False, R_SIM)
 tex = tabular(rows, "lrrrrrrrr",
               header=[["", "\\multicolumn{5}{c}{Levels}", "\\multicolumn{3}{c}{First differences}"],
                       ["Variable", "CD", "$\\overline{|\\rho|}$", "CIPS(0)", "CIPS(1)", "CIPS(0)$_{\\tau}$", "CD", "CIPS(0)", "CIPS(1)"]],
-              note=f"CD = Pesaran (2004) cross-sectional dependence statistic (N(0,1) under cross-sectional independence; $|CD|>2.58$ rejects at 1\\%); "
+              note=f"CD = Pesaran (2021) cross-sectional dependence statistic (N(0,1) under cross-sectional independence; $|CD|>2.58$ rejects at 1\\%); "
                    f"$\\overline{{|\\rho|}}$ = mean absolute pairwise correlation. CIPS($p$) = Pesaran (2007) statistic with $p$ lags of the augmentation terms; "
                    f"subscript $\\tau$ = intercept and linear trend. H$_0$: unit root in every country. Critical values are simulated for the exact sample "
                    f"dimensions ($N={X.shape[0]}$, $T={X.shape[1]}$ in levels; $T={X.shape[1]-1}$ in differences; {R_SIM:,} replications): "

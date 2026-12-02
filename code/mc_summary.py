@@ -159,9 +159,9 @@ def main():
         rows.append(r)
     note = (note_base.replace("(true value 0.30 except in S3)", "") + " Three benchmarks: $\\theta$ = population mean of the country slopes (0.30); $\\bar\\theta_N$ = equal-weight mean of the 17 "
             "country slopes in each draw; $\\theta_P$ = the pooled (TWFE) target, the coefficient that two-way fixed effects would estimate without sampling or measurement error, "
-            "i.e.\\ a weighted average of the country slopes with weights proportional to the variation of each country's regressors that is left after removing country and year means. "
+            "i.e.\\ the two-way fixed-effects coefficient of the noise-free signal $\\mathbf x_{it}'\\boldsymbol\\theta_i$ on $\\mathbf x_{it}$ (Section~\\ref{sec:framework}). "
             "Group-mean estimators target $\\bar\\theta_N$ (and $\\theta$); pooled estimators target $\\theta_P$, which differs from $\\bar\\theta_N$ when the slopes are correlated with the "
-            "regressors' variation (S1C).")
+            "regressors' variation (S1C). Against $\\theta_P$ the clustered intervals of the pooled estimators are conservative (Section~\\ref{sec:mchet}).")
     h1 = [""] + ["\\multicolumn{6}{c}{%s}" % SC_LAB[s] for s in ("S1H", "S1C", "S4")]
     h2 = [""] + ["\\multicolumn{2}{c}{$\\theta$}", "\\multicolumn{2}{c}{$\\bar\\theta_N$}", "\\multicolumn{2}{c}{$\\theta_P$}"] * 3
     h3 = ["Estimator"] + ["Bias", "Cov."] * 9
@@ -497,7 +497,7 @@ def main():
             "positive estimate, i.e.\\ the upper tail of a one-sided 2.5\\% test), over all nine estimators (9), without PMG (8), and without PMG and MG (7).")
     (TAB / "tab_mc_dispersion.tex").write_text(tabular(rows, "p{4.6cm}rrrrrrrrr", header=[["Design", "Median range", "P(range)", "Mixed", "Sign", "Order", "Full", "Search (9)", "Search (8)", "Search (7)"]],
                                                        note=note, resize=True), encoding="utf-8")
-    set_macros({"empRange": f"{emp_range:.2f}", "empMax": f"{emp[EMP8].max():.2f}", "empMin": f"{emp[EMP8].min():.3f}", "empMaxPct": f"{100 * 0.1 * emp[EMP8].max():.1f}"})
+    set_macros({"empRange": f"{emp_range:.2f}", "empMax": f"{emp[EMP8].max():.3f}", "empMin": f"{emp[EMP8].min():.3f}", "empMaxPct": f"{100 * 0.1 * emp[EMP8].max():.1f}"})
     # per-estimator positive rejection under S3 and a joint (max-t) critical value that accounts for dependence across estimators
     a3 = load("core", "S3_T24")
     t9 = a3["base"][:, :, 0, J] / a3["base"][:, :, 1, J]

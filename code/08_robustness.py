@@ -114,7 +114,7 @@ for ax, nm in zip(axs, loo):
     ax.axvline(full[nm][0], color=ps.ORANGE, lw=1.4, label="Full sample")
     ax.axvline(0, color=ps.DARK, lw=0.7)
     ax.set_yticks(range(len(isos))); ax.set_yticklabels([f"w/o {LATAM[isos[i]]}" for i in o], fontsize=6)
-    ax.set_title(nm.replace("-", "--") + " (sorted by estimate)", fontsize=8)
+    ax.set_title(nm.replace("-", "\u2013") + " (sorted by estimate)", fontsize=8)
     ax.set_xlabel("Internet coefficient")
 axs[0].legend(loc="lower right")
 fig.tight_layout()

@@ -19,7 +19,7 @@ ids, Y, X = E.to_arrays(df, Y_VAR, X_BASE)
 N, T, K = X.shape
 J = J_INET
 Yd, Xd = E.csd_demean(Y), E.csd_demean(X)
-rows, rec = [], {}
+rows, rec, rec_abs = [], {}, {}
 
 
 def add(label, Emat, table):
@@ -29,6 +29,7 @@ def add(label, Emat, table):
     iu = np.triu_indices(Emat.shape[0], 1)
     rows.append([table, label, f"{Emat.shape[1]}", f"{r['CD']:.1f}", f"{r['p']:.3f}" if r["p"] >= 0.001 else "$<$0.001", f"{C[iu].mean():.2f}", f"{np.abs(C[iu]).mean():.2f}"])
     rec[label] = r["CD"]
+    rec_abs[label] = float(np.abs(C[iu]).mean())
 
 
 # ---- static models (Table static) ----
@@ -128,5 +129,10 @@ lr_cd = [v for k, v in rec.items() if k in ("FMOLS-GM", "DOLS pooled", "DOLS-GM 
 lp_cd = [v for k, v in rec.items() if k.startswith("LP")]
 set_macros({"cdResidLrMin": f"{min(lr_cd):.1f}", "cdResidLrMax": f"{max(lr_cd):.1f}", "cdResidLpMin": f"{min(lp_cd):.1f}", "cdResidLpMax": f"{max(lp_cd):.1f}",
             "cdResidPmg": f"{rec['PMG']:.1f}", "cdResidCce": f"{rec['CCE-MG']:.1f}", "cdResidDols": f"{rec['DOLS pooled']:.1f}", "cdResidFmols": f"{rec['FMOLS-GM']:.1f}"})
+lp_abs = [v for k, v in rec_abs.items() if k.startswith("LP")]
+gm_abs = [rec_abs[k] for k in ("FMOLS-GM", "DOLS-GM (0,0)", "PMG", "MG", "CCE-MG", "CS-DL")]
+set_macros({"absRhoTwfe": f"{rec_abs['Two-way fixed effects']:.2f}", "absRhoDols": f"{rec_abs['DOLS pooled']:.2f}",
+            "absRhoCcep": f"{rec_abs['CCE-P']:.2f}", "absRhoGmMin": f"{min(gm_abs):.2f}", "absRhoGmMax": f"{max(gm_abs):.2f}",
+            "absRhoLpFirst": f"{lp_abs[0]:.2f}", "absRhoLpLast": f"{lp_abs[-1]:.2f}"})
 print(pd.DataFrame(rows, columns=["table", "model", "T", "CD", "p", "rho", "absrho"]).to_string())
 print(pd.DataFrame(dk_rows, columns=["h", "b", "se_cl", "se_dk"]).to_string())
