@@ -22,6 +22,7 @@ for f in ["02_build_panel.py", "03_descriptives.py", "04_diagnostics.py", "05_co
 if "--montecarlo" in sys.argv:
     steps.append((CODE / "10_montecarlo.py", ["run"]))
 steps.append((CODE / "10_montecarlo.py", ["summarize"]))
+steps.append((CODE / "15_pooled_targets.py", []))
 steps.append((CODE / "11_cce_anatomy.py", []))
 steps.append((CODE / "13_pmg_weakid.py", []))
 steps.append((ROOT / "tests" / "validate_code.py", []))

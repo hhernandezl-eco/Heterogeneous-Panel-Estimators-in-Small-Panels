@@ -160,8 +160,9 @@ def main():
     note = (note_base.replace(" (true value 0.30 except in S3)", "").replace("RMSE around the true value; ", "") + " Three benchmarks: $\\theta$ = population mean of the country slopes (0.30); $\\bar\\theta_N$ = equal-weight mean of the 17 "
             "country slopes in each draw; $\\theta_P$ = the pooled (TWFE) target, the coefficient that two-way fixed effects would estimate without sampling or measurement error, "
             "i.e.\\ the two-way fixed-effects coefficient of the noise-free signal $\\mathbf x_{it}'\\boldsymbol\\theta_i$ on $\\mathbf x_{it}$ (Section~\\ref{sec:framework}). "
-            "Group-mean estimators target $\\bar\\theta_N$ (and $\\theta$); pooled estimators target $\\theta_P$, which differs from $\\bar\\theta_N$ when the slopes are correlated with the "
-            "regressors' variation (S1C). Against $\\theta_P$ the clustered intervals of the pooled estimators are conservative (Section~\\ref{sec:mchet}).")
+            "Group-mean estimators target $\\bar\\theta_N$ (and $\\theta$); TWFE and pooled DOLS target $\\theta_P$, which differs from $\\bar\\theta_N$ when the slopes are correlated with the "
+            "regressors' variation (S1C). CCE-P and PMG weight the countries differently (Section~\\ref{sec:framework}): the target of CCE-P stays close to $\\bar\\theta_N$, and PMG falls "
+            "between the two. Against $\\theta_P$ the clustered intervals of TWFE and pooled DOLS are conservative (Section~\\ref{sec:mchet}).")
     h1 = [""] + ["\\multicolumn{6}{c}{%s}" % SC_LAB[s] for s in ("S1H", "S1C", "S4")]
     h2 = [""] + ["\\multicolumn{2}{c}{$\\theta$}", "\\multicolumn{2}{c}{$\\bar\\theta_N$}", "\\multicolumn{2}{c}{$\\theta_P$}"] * 3
     h3 = ["Estimator"] + ["Bias", "Cov."] * 9
@@ -438,10 +439,16 @@ def main():
         for _, r_ in G_[G_.coint == 0].iterrows():
             rows.append(["No cointegration (S3)" if r_.error == "none" else "", lab_err[r_.error], f"{100 * r_.order:.0f}", f"{100 * r_.range:.0f}", f"{100 * r_.full:.1f}",
                          f"{r_.ratio:.2f}", f"{r_.dist:.2f}"])
-        note = (f"Pre-specified factorial grid ($3\\times2\\times2\\times2\\times2=48$ cointegrated designs plus S3 with each error process), $N=17$, $T=24$, {nrep_other:,} replications per cell. "
+        ngrid = load("grid", "enone_kR0.0_h0.0_kF0.0_r0.5")["base"].shape[0]
+        d_norc = co[co.kR == 0].dist.mean()
+        d_rc_nokf, d_rc_kf = co[(co.kR == 0.5) & (co.kF == 0)].dist.mean(), co[(co.kR == 0.5) & (co.kF == 0.5)].dist.mean()
+        note = (f"Pre-specified factorial grid ($3\\times2\\times2\\times2\\times2=48$ cointegrated designs plus S3 with each error process), $N=17$, $T=24$, {ngrid:,} replications per cell. "
                 "For each level of a factor the entries average over all cells with that level (marginal means). Order: \\% of replications with the empirical ordering; Range: "
                 "\\% with a range across the eight long-run estimators at least as large as in the data; Full: range, all eight estimates positive and the ordering together; Ratio: "
-                f"median CCE-MG/TWFE ratio (data {emp['CCE-MG'] / emp['Two-way FE']:.2f}); Distance: moment distance of the simulated adoption share from the data (sd$_{{tw}}$, sd$_{{cce}}$, sd$_\\Delta$, ac$_\\Delta$).")
+                f"median CCE-MG/TWFE ratio (data {emp['CCE-MG'] / emp['Two-way FE']:.2f}); Distance: moment distance of the simulated adoption share from the data (sd$_{{tw}}$, sd$_{{cce}}$, sd$_\\Delta$, ac$_\\Delta$). "
+                "The adoption process and the measurement-error processes are those matched to the moments of the data without feedback (Table~\\ref{tab:calib}); the cells with feedback "
+                f"($\\kappa_R=0.5$) are not re-matched. Without feedback the mean distance is {d_norc:.2f}; feedback raises it to {d_rc_nokf:.2f} with $\\kappa_F=0$ and to {d_rc_kf:.2f} with "
+                "$\\kappa_F=0.5$, because the lagged disturbance $u_{i,t-1}$ that feeds back into adoption then contains the non-stationary global trend $\\kappa_F z_i g_{t-1}$.")
         (TAB / "tab_mc_grid.tex").write_text(tabular(rows, "llrrrrr", header=[["Factor", "Level", "Order \\%", "Range \\%", "Full \\%", "Ratio", "Distance"]],
                                                      midrules=[2, 4, 6, 8, 10], note=note, resize=True), encoding="utf-8")
         top = co.sort_values("full", ascending=False).head(8)
@@ -519,7 +526,8 @@ def main():
         pw[s] = (tt.max(1) > cv9).mean()
     note = (f"S3 (no cointegration), $N=17$, $T=24$, {ok.sum():,} replications with all nine estimators available. Positive: share (\\%) with $t>1.96$; two-sided: share with $|t|>1.96$. "
             f"The $t$-statistics are strongly dependent across estimators (mean pairwise correlation {C[iu].mean():.2f}), so the search rate is far below the 1-(0.975)$^9$ that independence "
-            f"would imply, but far above the single-test rate. A joint (single-step max-$t$) critical value that controls the probability of at least one false positive at 5\\% in S3 is "
+            f"would imply, but far above the single-test rate. A joint one-sided (single-step max-$t$) critical value, the 95\\% quantile of $\\max_j t_j$ in S3 (the largest of the signed "
+            f"$t$-statistics, not of their absolute values), controls the probability of at least one significantly positive estimate at 5\\%: it is "
             f"{cv9:.2f} for the nine estimators ({cv8:.2f} without PMG); the stepwise procedure of Romano and Wolf (2005) refines this idea.")
     (TAB / "tab_mc_search.tex").write_text(tabular(rows, "lrr", header=[["Estimator / rule", "Positive \\%", "Two-sided \\%"]], midrules=[8], note=note), encoding="utf-8")
     set_macros({"searchCorr": f"{C[iu].mean():.2f}", "maxtCv": f"{cv9:.2f}", "maxtCvNoPmg": f"{cv8:.2f}", "pickTwoSidedSc": f"{100 * (np.abs(t9) > 1.96).any(1).mean():.0f}",
