@@ -200,7 +200,8 @@ fig.tight_layout()
 ps.save(fig, FIG / "fig_forest_inet.pdf")
 
 # ---- Figure: country-level long-run Internet coefficients (FMOLS, CCE-MG) ----
-fig, axs = plt.subplots(1, 2, figsize=(7.0, 4.0), sharey=True)
+# each panel is sorted by its own estimates, so the panels cannot share the vertical axis (its labels would belong to one panel only)
+fig, axs = plt.subplots(1, 2, figsize=(7.0, 4.0), sharey=False)
 for ax, nm in zip(axs, ["FMOLS-GM", "CCE-MG"]):
     u = est[nm]["units"][:, J_INET]
     o = np.argsort(u)
@@ -208,9 +209,10 @@ for ax, nm in zip(axs, ["FMOLS-GM", "CCE-MG"]):
     ax.axvline(0, color=ps.DARK, lw=0.7)
     ax.axvline(est[nm]["b"][J_INET], color=ps.ORANGE, lw=1.4, label=f"Group mean = {est[nm]['b'][J_INET]:.2f}")
     ax.set_yticks(range(N)); ax.set_yticklabels([ids[i] for i in o], fontsize=7)
-    ax.set_title(nm.replace("-", "\u2013"))
+    ax.set_title(nm.replace("-", "\u2013") + " (sorted by estimate)", fontsize=9)
     ax.set_xlabel("Country-specific long-run coefficient")
     ax.legend(loc="lower right")
+fig.tight_layout()
 ps.save(fig, FIG / "fig_country_lr.pdf")
 
 # =============================== Part C: growth models ===============================

@@ -124,9 +124,9 @@ CAL.write_text(json.dumps(cal, indent=1)); G._PAR_CACHE.clear()
 # moment-matched measurement-error designs: for each error process choose sigma_w (deviations of the true share) so that the
 # simulated moments of the OBSERVED share are as close as possible to the data
 ME_DESIGNS = {"iid 0.01": dict(me_sd=0.01), "iid 0.02": dict(me_sd=0.02), "iid 0.03": dict(me_sd=0.03), "iid 0.05": dict(me_sd=0.05),
-              "AR(0.9) 0.03": dict(me_sd=0.03, me_rho=0.9),
               "AR(0.5) 0.02": dict(me_sd=0.02, me_rho=0.5), "AR(0.9) 0.02": dict(me_sd=0.02, me_rho=0.9),
-              "AR(0.9) 0.05": dict(me_sd=0.05, me_rho=0.9), "interp. 0.02": dict(me_sd=0.02, me_type="interp"),
+              "AR(0.9) 0.03": dict(me_sd=0.03, me_rho=0.9), "AR(0.9) 0.05": dict(me_sd=0.05, me_rho=0.9),
+              "interp. 0.02": dict(me_sd=0.02, me_type="interp"),
               "interp. 0.05": dict(me_sd=0.05, me_type="interp")}
 matched = {}
 for nm, sp in ME_DESIGNS.items():

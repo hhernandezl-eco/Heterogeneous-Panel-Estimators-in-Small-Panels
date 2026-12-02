@@ -50,14 +50,16 @@ set_macros({"dhFwdPOne": f"{a1['p_boot']:.3f}", "dhRevPOne": f"{b1['p_boot']:.3f
             "dhFwdZTwo": f"{a2['Ztilde']:.2f}", "dhRevZTwo": f"{b2['Ztilde']:.2f}"})
 
 # unit-level Wald statistics (K=1): where does the (non-)causality come from?
-fig, axs = plt.subplots(1, 2, figsize=(7.0, 3.6), sharey=True)
+# each panel is sorted by its own statistics, so the panels cannot share the vertical axis (its labels would belong to one panel only)
+fig, axs = plt.subplots(1, 2, figsize=(7.0, 3.6), sharey=False)
 for ax, (nm, st) in zip(axs, [("Internet $\\to$ GDP growth", a1), ("GDP growth $\\to$ Internet", b1)]):
     w = st["W_units"]; o = np.argsort(w)
     ax.barh(range(N), w[o], color=ps.BLUE, height=0.7)
     ax.axvline(3.84, color=ps.ORANGE, lw=1.2, label="5% critical value ($\\chi^2_1$)")
     ax.set_yticks(range(N)); ax.set_yticklabels([ids[i] for i in o], fontsize=7)
     ax.set_xlabel("Individual Wald statistic ($K=1$)")
-    ax.set_title(nm)
+    ax.set_title(nm + " (sorted)", fontsize=9)
     ax.legend(loc="lower right")
+fig.tight_layout()
 ps.save(fig, FIG / "fig_dh_units.pdf")
 print("causality done")
