@@ -1,17 +1,17 @@
 \resizebox{\tablewidth}{!}{%
 \begin{tabular}{lrrrrrr}\toprule
- & \multicolumn{3}{c}{S2: persistent errors ($\rho=0.85$)} & \multicolumn{3}{c}{S3: no cointegration (truth = 0)} \\
+ & \multicolumn{3}{c}{S2: persistent errors} & \multicolumn{3}{c}{S3: no cointegration} \\
 Estimator & Bias & RMSE & Cov.\% & Median & IQR-s.d. & Rej.\% \\
 \midrule
-TWFE & +0.098 & 0.124 & 67 & +0.005 & 0.148 & 10 \\
-FMOLS--GM & +0.117 & 0.148 & 73 & +0.005 & 0.126 & 7 \\
-DOLS pooled & +0.082 & 0.126 & 76 & +0.000 & 0.182 & 12 \\
-DOLS--GM (0,0) & +0.110 & 0.153 & 80 & +0.005 & 0.143 & 7 \\
-PMG & +0.047 & 0.204 & 58 & -0.001 & 0.328 & 52 \\
-MG & +0.298 & 14.150 & 91 & +0.001 & 0.404 & 4 \\
-CCE--MG & +0.138 & 0.157 & 52 & +0.003 & 0.072 & 6 \\
-CCE--P & +0.128 & 0.147 & 55 & +0.004 & 0.076 & 7 \\
-CS--DL & +0.127 & 0.170 & 76 & +0.005 & 0.112 & 5 \\
+TWFE & +0.069 & 0.130 & 85 & +0.009 & 0.261 & 12 \\
+FMOLS--GM & +0.112 & 0.183 & 84 & -0.003 & 0.205 & 6 \\
+DOLS pooled & +0.060 & 0.146 & 86 & +0.008 & 0.303 & 13 \\
+DOLS--GM (0,0) & +0.105 & 0.199 & 86 & -0.001 & 0.224 & 7 \\
+PMG & +0.034 & 0.289 & 58 & +0.015 & 0.558 & 56 \\
+MG & +0.135 & 3.029 & 93 & -0.007 & 0.624 & 4 \\
+CCE--MG & +0.138 & 0.186 & 74 & -0.001 & 0.116 & 7 \\
+CCE--P & +0.127 & 0.176 & 77 & -0.001 & 0.118 & 7 \\
+CS--DL & +0.129 & 0.223 & 86 & -0.005 & 0.172 & 7 \\
 \bottomrule\end{tabular}
 }
-\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications per scenario. Statistic: slope on the bounded digital-adoption regressor (true value 0.30 except in S3). Bias = mean estimate minus truth; RMSE around the truth; Cov.\% = coverage of the nominal 95\% interval constructed with the estimator's own standard error. In S3 the table reports the median estimate, a robust dispersion measure (IQR/1.349, because PMG and MG have fat tails when there is no error-correction relation) and the rejection rate (\%) of H$_0$: slope $=0$ at the nominal 5\% level, i.e.\ the false-positive rate of a spurious relation.\end{minipage}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications per design (common random numbers across designs). Slope on the digital-adoption regressor (true value 0.30 except in S3). Bias = mean estimate minus the true value; RMSE around the true value; Cov.\% = coverage of the nominal 95\% interval built with the estimator's own standard error. Statistics use the replications in which the estimator returned finite estimates (Table~\ref{Stab:mcsuccess}). In S3 the table reports the median estimate, a robust dispersion measure (IQR/1.349) and the rejection rate (\%) of H$_0$: slope $=0$ at the nominal 5\% level; because no cointegrating slope exists in S3, this rate measures how often each estimator reports a spurious significant long-run coefficient, not the size of a test in a correctly specified model.\end{minipage}

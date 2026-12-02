@@ -4,8 +4,10 @@
 (b) leave-one-country-out;
 (c) instrumental-variable evidence (legacy fixed-telephone network x frontier diffusion).
 
-Effects are reported as the change in ln GDPpc associated with a one-standard-deviation increase in the digital variable
-(sd computed on the sample used), which makes rows with different digital measures comparable.
+Effects are reported as the change in ln GDPpc associated with a one-within-country-standard-deviation increase in the
+digital variable (s.d. of the variable net of country means, computed on the sample used), which makes rows with different
+digital measures comparable; the identifying variation of all estimators is within countries.  A block of rows compares the
+three digital measures on one common country-year sample, so that a change of measure is not confounded with a change of sample.
 
 Outputs: tab_robustness.tex, tab_iv.tex, fig_loo.pdf, robustness_raw.csv
 """
@@ -37,7 +39,8 @@ def fit_all(df, y, xs, dj):
             out[nm] = (r["b"][dj], r["se"][dj])
         except Exception as ex:                                    # e.g. singular design in tiny subsamples
             out[nm] = (np.nan, np.nan)
-    return out, X[:, :, dj].std(ddof=1)
+    xw = X[:, :, dj] - X[:, :, dj].mean(axis=1, keepdims=True)
+    return out, xw.std(ddof=1)
 
 
 def balanced(df, vars_, y0=None, y1=None):
@@ -53,11 +56,15 @@ def balanced(df, vars_, y0=None, y1=None):
 B = ["ln_gfcf", "ln_hc", "inet_s", "ln_trade"]
 variants = []
 variants.append(("Baseline", main, Y_VAR, B, 2))
+cs = balanced(main, ["fbb_s", "mobile_s", "inet_s"], 2005, 2023)                  # common sample for the three digital measures
+NCS = cs.iso3.nunique()
+variants.append((f"Common sample 2005--2023 (N={NCS}): Internet users", cs, Y_VAR, B, 2))
+variants.append((f"Common sample 2005--2023 (N={NCS}): mobile subscriptions", cs, Y_VAR, ["ln_gfcf", "ln_hc", "mobile_s", "ln_trade"], 2))
+variants.append((f"Common sample 2005--2023 (N={NCS}): fixed broadband", cs, Y_VAR, ["ln_gfcf", "ln_hc", "fbb_s", "ln_trade"], 2))
 variants.append(("Log-log: ln Internet users", main, Y_VAR, ["ln_gfcf", "ln_hc", "ln_inet", "ln_trade"], 2))
 variants.append(("Mobile subscriptions instead of Internet", balanced(main, ["mobile_s"]), Y_VAR, ["ln_gfcf", "ln_hc", "mobile_s", "ln_trade"], 2))
 fb = balanced(main, ["fbb_s"], 2005, 2023)
 variants.append((f"Fixed broadband, 2005--2023 (N={fb.iso3.nunique()})", fb, Y_VAR, ["ln_gfcf", "ln_hc", "fbb_s", "ln_trade"], 2))
-variants.append(("GDP per capita in PPP", main, "ln_gdppc_ppp", B, 2))
 variants.append(("Sample ends in 2019 (pre-COVID)", main[main.year <= 2019], Y_VAR, B, 2))
 variants.append(("Sample starts in 2005", main[main.year >= 2005], Y_VAR, B, 2))
 variants.append((f"Extended sample, GCF (N={ext.iso3.nunique()})", ext, Y_VAR, B, 2))
@@ -79,11 +86,17 @@ for name, d, y, xs, dj in variants:
         raw.append({"variant": name, "estimator": nm, "b": b, "se": se, "sd_x": sd})
     rows.append([name, f"{sd:.3f}"] + cells)
     print(name, "| sd", round(sd, 3), "|", cells, flush=True)
-note = ("Entries: change in ln GDP per capita associated with a one-standard-deviation increase in the digital variable (standard error in parentheses); "
-        "the s.d.\\ of the digital variable in each sample is shown in the second column. Baseline specification and estimators as in Table~\\ref{tab:longrun}. "
+note = ("Entries: change in ln GDP per capita associated with a one-within-country-standard-deviation increase in the digital variable (standard error in parentheses); "
+        "the within-country s.d.\\ of the digital variable (net of country means) in each sample is shown in the second column. Rows 2--4 estimate the three digital measures "
+        "on the same countries and years (2005--2023, the period in which fixed broadband is available), so that differences between them reflect the measure and not the sample. "
+        "Internet users measures individual use from any device; mobile subscriptions count active SIM cards (they exceed 100 per 100 inhabitants in several countries, "
+        "so they measure access to a phone rather than to the Internet); fixed-broadband subscriptions count high-speed fixed connections, mainly households and firms. "
+        "GDP per capita in constant PPP dollars is not shown because it differs from GDP per capita in constant US dollars by a country-specific factor, which the country effects absorb, "
+        "so the estimates are identical. Baseline specification and estimators as in Table~\\ref{tab:longrun}. "
         "``Extended sample'' replaces GFCF by gross capital formation to include Nicaragua. *, **, *** denote significance at 10\\%, 5\\%, 1\\%.")
 (TAB / "tab_robustness.tex").write_text(tabular(rows, "lrcccc",
-    header=[["Variant", "s.d.", "FMOLS--GM", "DOLS pooled", "PMG", "CCE--MG"]], midrules=[0], note=note, resize=True), encoding="utf-8")
+    header=[["Variant", "Within s.d.", "FMOLS--GM", "DOLS pooled", "PMG", "CCE--MG"]], midrules=[0, 3], note=note, resize=True), encoding="utf-8")
+set_macros({"nCommonSample": NCS})
 pd.DataFrame(raw).to_csv(TAB / "robustness_raw.csv", index=False)
 
 # ---------------- Leave-one-country-out ----------------
@@ -94,14 +107,14 @@ for iso in isos:
     for nm in loo:
         loo[nm].append(out[nm][0])
 full, _ = fit_all(main, Y_VAR, B, 2)
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.9), sharey=True)
+fig, axs = plt.subplots(1, 3, figsize=(7.6, 4.2), sharey=False)
 for ax, nm in zip(axs, loo):
     v = np.array(loo[nm]); o = np.argsort(v)
     ax.scatter(v[o], range(len(isos)), color=ps.BLUE, s=16, zorder=3)
     ax.axvline(full[nm][0], color=ps.ORANGE, lw=1.4, label="Full sample")
     ax.axvline(0, color=ps.DARK, lw=0.7)
-    ax.set_yticks(range(len(isos))); ax.set_yticklabels([f"w/o {isos[i]}" for i in o], fontsize=6.5)
-    ax.set_title(nm.replace("-", "--"))
+    ax.set_yticks(range(len(isos))); ax.set_yticklabels([f"w/o {LATAM[isos[i]]}" for i in o], fontsize=6)
+    ax.set_title(nm.replace("-", "--") + " (sorted by estimate)", fontsize=8)
     ax.set_xlabel("Internet coefficient")
 axs[0].legend(loc="lower right")
 fig.tight_layout()

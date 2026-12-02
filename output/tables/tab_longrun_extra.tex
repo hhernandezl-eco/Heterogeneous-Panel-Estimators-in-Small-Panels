@@ -1,0 +1,14 @@
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{lcl}\toprule
+Estimator & Internet slope & Remark \\
+\midrule
+PMG, highest maximum found (baseline) & 0.565*** (0.098) & 14 of 17 with $\hat\phi_i<0$ \\
+PMG, admissible adjustment imposed ($\phi_i\le0$) & 0.559*** (0.085) & 3 countries at $\phi_i=0$; 5 maxima \\
+PMG, the 14 countries with $\hat\phi_i<0$ & 0.559*** (0.085) & 5 maxima \\
+Interactive fixed effects (Bai 2009), 2 factors & -0.116 (0.071) & cluster-robust s.e. \\
+CupFM-type (Bai, Kao and Ng 2009), 2 factors & -0.215*** (0.069) & cluster-robust s.e. \\
+CCE-MG, half-panel jackknife bias correction & 0.262** (0.114) & 2 d.f.\ per half-panel unit regression \\
+CCE-P, half-panel jackknife bias correction & 0.240*** (0.051) &  \\
+\bottomrule\end{tabular}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize Slope on the Internet-use share (standard error). PMG variants: the admissible version re-fits a country with a positive adjustment coefficient under the constraint $\phi_i=0$ (so it carries no information on $\theta$); the subsample version drops the countries with $\hat\phi_i\ge0$. Interactive fixed effects and CupFM-type: country effects and two common factors estimated by principal components; our CupFM-type implementation corrects the endogeneity and serial-correlation terms but not the estimation of the loadings. Half-panel jackknife: $2\hat\theta-(\hat\theta_a+\hat\theta_b)/2$ with the two halves of the sample. *, **, *** denote significance at 10\%, 5\%, 1\%.\end{minipage}

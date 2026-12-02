@@ -1,0 +1,21 @@
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{p{5.2cm}rrrrrr}\toprule
+Design & Failed \% & Converged & Multiple \% & Material \% & LR & $\#\phi_i\ge0$ \\
+\midrule
+S1N: exogenous regressors & 0.0 & 6.0 & 2 & 2 & 2.4 & 0.0 \\
+S1: endogenous regressors & 0.0 & 5.9 & 2 & 2 & 1.9 & 0.0 \\
+S1U: unbounded I(1) adoption & 0.0 & 5.9 & 1 & 1 & 2.1 & 0.0 \\
+S1L: bounded adoption, stochastic index & 0.0 & 5.9 & 2 & 1 & 2.6 & 0.0 \\
+S2: persistent errors & 0.0 & 5.9 & 40 & 40 & 4.7 & 0.6 \\
+S3: no cointegration & 0.0 & 5.9 & 83 & 83 & 5.8 & 2.7 \\
+S1H: heterogeneous slopes & 0.0 & 5.9 & 57 & 57 & 5.5 & 1.2 \\
+S2H: heterogeneous slopes, persistent errors & 0.0 & 5.9 & 79 & 79 & 5.4 & 2.5 \\
+S1C: slopes correlated with regressors & 0.0 & 5.9 & 54 & 54 & 5.6 & 1.2 \\
+S1F: loadings tied to adoption & 0.0 & 5.9 & 43 & 43 & 5.2 & 0.9 \\
+S1M: i.i.d. measurement error & 0.0 & 6.0 & 2 & 2 & 6.6 & 0.0 \\
+S1P: persistent measurement error & 0.0 & 5.9 & 2 & 2 & 3.0 & 0.0 \\
+S1R: reverse causality & 0.0 & 5.8 & 3 & 3 & 14.1 & 0.0 \\
+S4: S1H + S1F + S1P & 0.0 & 5.9 & 68 & 68 & 5.6 & 1.5 \\
+\bottomrule\end{tabular}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize PMG in the simulations ($N=17$, $T=24$, 2,000 replications, six starting values). Failed: no start reaches a point that satisfies the first-order (largest absolute gradient below $10^{-3}$) and second-order (positive-definite Hessian) conditions; Converged: mean number of the six runs that do; Multiple: more than one distinct maximum; Material: a maximum whose long-run slopes differ from those of the best by more than 0.1; LR: median likelihood-ratio distance between the best and that maximum; $\#\phi_i\ge0$: mean number of countries with a non-negative adjustment coefficient at the reported maximum.\end{minipage}

@@ -1,15 +1,39 @@
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccc}\toprule
-Scenario & Kao & Pedroni group-ADF & Pedroni panel-ADF & Westerlund Gt & Westerlund Pt \\
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{lccccccc}\toprule
+Design & Kao & Ped. group & Ped. panel & Ped. group (dep.) & Ped. panel (dep.) & West. Gt & West. Pt \\
 \midrule
-No cointegration (size) & 0.09 & 0.07 & 0.08 & 0.18 & 0.15 \\
+No cointegration, baseline (S3) & 0.12 & 0.06 & 0.08 & 0.06 & 0.08 & 0.17 & 0.19 \\
+No cointegration, strong and dispersed exposure & 0.35 & 0.07 & 0.15 & 0.07 & 0.15 & 0.14 & 0.13 \\
+No cointegration, persistent common shock ($\rho_f=0.95$) & 0.12 & 0.06 & 0.07 & 0.06 & 0.07 & 0.16 & 0.18 \\
+No cointegration, stationary investment ratio & 0.11 & 0.04 & 0.04 & 0.04 & 0.05 & 0.11 & 0.12 \\
 \midrule
-Cointegration, $\rho=0.5$ & 0.98 & 0.88 & 0.95 & 0.98 & 1.00 \\
-Cointegration, unbounded regressor & 0.97 & 0.87 & 0.93 & 0.99 & 1.00 \\
-Cointegration, $\rho=0.85$ & 0.81 & 0.17 & 0.18 & 0.44 & 0.54 \\
-Cointegration, heterogeneous slopes & 0.07 & 0.55 & 0.48 & 0.80 & 0.77 \\
-Cointegration, $\rho=0.85$, heterogeneous slopes & 0.08 & 0.11 & 0.10 & 0.21 & 0.24 \\
-Heterogeneity + loadings + measurement error & 0.03 & 0.40 & 0.36 & 0.59 & 0.55 \\
+\textit{Power at the nominal 5\% level} &  &  &  &  &  &  &  \\
+S1: cointegration, $\rho_e=0.5$ & 0.99 & 0.88 & 0.93 & 0.88 & 0.94 & 0.99 & 1.00 \\
+S1U: unbounded I(1) adoption & 0.98 & 0.85 & 0.94 & 0.85 & 0.95 & 1.00 & 1.00 \\
+S1L: bounded adoption, stochastic index & 0.99 & 0.89 & 0.95 & 0.89 & 0.96 & 1.00 & 1.00 \\
+S1 with a stationary investment ratio & 0.99 & 0.85 & 0.92 & 0.85 & 0.93 & 0.99 & 1.00 \\
+S2: $\rho_e=0.85$ & 0.87 & 0.14 & 0.15 & 0.14 & 0.16 & 0.40 & 0.49 \\
+S1H: heterogeneous slopes & 0.14 & 0.60 & 0.54 & 0.60 & 0.55 & 0.88 & 0.89 \\
+S2H: heterogeneous slopes, $\rho_e=0.85$ & 0.12 & 0.10 & 0.12 & 0.10 & 0.12 & 0.27 & 0.35 \\
+S1F: loadings tied to adoption & 0.33 & 0.64 & 0.62 & 0.64 & 0.63 & 0.93 & 0.93 \\
+S1M: i.i.d. error in adoption & 0.99 & 0.89 & 0.94 & 0.89 & 0.95 & 0.99 & 1.00 \\
+S1P: persistent error in adoption & 0.99 & 0.87 & 0.94 & 0.87 & 0.95 & 0.99 & 1.00 \\
+S1R: reverse causality & 0.99 & 0.81 & 0.91 & 0.81 & 0.92 & 0.80 & 0.90 \\
+S4: S1H + S1F + S1P & 0.07 & 0.42 & 0.36 & 0.42 & 0.37 & 0.80 & 0.75 \\
+\midrule
+\textit{Size-adjusted power (5\% actual size under S3)} &  &  &  &  &  &  &  \\
+S1: cointegration, $\rho_e=0.5$ & 0.97 & 0.85 & 0.90 & 0.85 & 0.91 & 0.96 & 0.97 \\
+S1U: unbounded I(1) adoption & 0.95 & 0.81 & 0.88 & 0.81 & 0.89 & 0.97 & 0.95 \\
+S1L: bounded adoption, stochastic index & 0.96 & 0.86 & 0.91 & 0.86 & 0.91 & 0.97 & 0.98 \\
+S1 with a stationary investment ratio & 0.97 & 0.81 & 0.88 & 0.81 & 0.88 & 0.96 & 0.95 \\
+S2: $\rho_e=0.85$ & 0.68 & 0.12 & 0.11 & 0.11 & 0.11 & 0.24 & 0.21 \\
+S1H: heterogeneous slopes & 0.05 & 0.55 & 0.48 & 0.55 & 0.48 & 0.75 & 0.64 \\
+S2H: heterogeneous slopes, $\rho_e=0.85$ & 0.04 & 0.09 & 0.09 & 0.09 & 0.09 & 0.15 & 0.11 \\
+S1F: loadings tied to adoption & 0.20 & 0.59 & 0.53 & 0.59 & 0.53 & 0.81 & 0.67 \\
+S1M: i.i.d. error in adoption & 0.96 & 0.86 & 0.91 & 0.86 & 0.91 & 0.95 & 0.96 \\
+S1P: persistent error in adoption & 0.96 & 0.84 & 0.90 & 0.84 & 0.90 & 0.94 & 0.94 \\
+S1R: reverse causality & 0.97 & 0.78 & 0.87 & 0.78 & 0.87 & 0.59 & 0.60 \\
+S4: S1H + S1F + S1P & 0.03 & 0.36 & 0.30 & 0.35 & 0.30 & 0.60 & 0.40 \\
 \bottomrule\end{tabular}
 }
-\\[3pt]\begin{minipage}{\textwidth}\footnotesize Rejection frequencies at the nominal 5\% level over 500 Monte-Carlo replications, $N=17$, $T=24$, $K=4$. Data-generating processes as in the main Monte-Carlo study (Section~\ref{sec:mc}). Westerlund p-values use 99 bootstrap draws per replication; Pedroni-type p-values use 1,000 simulated null draws.\end{minipage}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize Rejection frequencies over 500 replications, $N=17$, $T=24$, $K=4$; designs as in the Monte-Carlo study (Section~\ref{sec:mcdesign}). First block: empirical size under four null designs without cointegration (nominal 5\%). Second block: rejection frequencies at the nominal 5\% level. Third block: size-adjusted power, using as critical value the 5\% quantile of each test's $p$-values under the baseline null S3, so that all tests are compared at the same actual size. Ped.: Pedroni-type group-mean and panel ADF tests with $p$-values from independent random walks; (dep.): $p$-values from a null with common stochastic and persistent factors and heterogeneous loadings. West.: Westerlund (2007) tests with bootstrap $p$-values (99 draws). An empirical rejection frequency above 5\% under a null design is over-rejection, not evidence of cointegration.\end{minipage}

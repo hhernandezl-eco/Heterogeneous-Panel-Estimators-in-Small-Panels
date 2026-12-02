@@ -234,27 +234,38 @@ def _pedroni_stats(Y, X, p, demean_time=True):
 _PED_CACHE = {}
 
 
-def _pedroni_null(N, T, K, p, R, seed):
-    key = (N, T, K, p, R, seed)
+def _pedroni_null(N, T, K, p, R, seed, null="iid"):
+    """Simulated null distribution of the Pedroni-type statistics.  null='iid': independent random walks;
+    null='factor': every series loads, with heterogeneous loadings U(0, 2), on a common random walk and a persistent common
+    AR(1) factor (coefficient 0.9), so that year demeaning does not remove the dependence (dependence-robust calibration)."""
+    key = (N, T, K, p, R, seed, null)
     if key not in _PED_CACHE:
         rng = np.random.default_rng(seed)
         sim = np.empty((R, 2))
         for r in range(R):
             Ys = np.cumsum(rng.standard_normal((N, T)), axis=1)
             Xs = np.cumsum(rng.standard_normal((N, T, K)), axis=1)
+            if null == "factor":
+                G_ = np.cumsum(rng.standard_normal(T))
+                h_ = np.zeros(T); eh = rng.standard_normal(T)
+                for s_ in range(1, T):
+                    h_[s_] = 0.9 * h_[s_ - 1] + eh[s_]
+                Ys = Ys + rng.uniform(0, 2, (N, 1)) * G_ + rng.uniform(0, 2, (N, 1)) * h_
+                Xs = Xs + rng.uniform(0, 2, (N, 1, K)) * G_[None, :, None] + rng.uniform(0, 2, (N, 1, K)) * h_[None, :, None]
             sim[r] = _pedroni_stats(Ys, Xs, p)
         _PED_CACHE[key] = sim
     return _PED_CACHE[key]
 
 
-def pedroni_adf(Y, X, p=0, R=2000, seed=2):
+def pedroni_adf(Y, X, p=0, R=2000, seed=2, null="iid"):
     """Residual-based panel cointegration tests in the spirit of Pedroni (1999, 2004):
     group-mean ADF (t-bar) and panel (pooled) ADF.  Heterogeneous cointegrating vectors and
     common time effects removed.  Finite-sample p-values from a Monte-Carlo of the null of no
-    cointegration (independent I(1) series) with identical N, T, K and lag order."""
+    cointegration with identical N, T, K and lag order: independent I(1) series (null='iid') or series with common
+    stochastic and persistent factors and heterogeneous loadings (null='factor')."""
     N, T, K = X.shape
     g, pn = _pedroni_stats(Y, X, p)
-    sim = _pedroni_null(N, T, K, p, R, seed)
+    sim = _pedroni_null(N, T, K, p, R, seed, null)
     return {"group_adf": g, "p_group": (sim[:, 0] <= g).mean(),
             "panel_adf": pn, "p_panel": (sim[:, 1] <= pn).mean()}
 
@@ -498,24 +509,39 @@ def mg_ecm(Y, X):
     return out
 
 
-def pmg(Y, X, theta0=None, se=True, n_start=6, dfc=True, seed=0):
-    """Pooled mean group (Pesaran, Shin & Smith 1999) by direct maximisation of the concentrated
-    likelihood: common long-run theta, unit-specific adjustment speed, intercept, short-run
-    coefficients and variance.  Unit regressions are solved in batch (vectorised over countries).
+def _num_grad(f, x, h=1e-6):
+    g = np.zeros(len(x))
+    for k in range(len(x)):
+        e = np.zeros(len(x)); e[k] = h
+        g[k] = (f(x + e) - f(x - e)) / (2 * h)
+    return g
 
-    The concentrated likelihood can be multimodal in small panels (see the paper), so the maximiser is run from
-    n_start starting values (median MG, mean MG, zero, static pooled OLS, and random perturbations) and the
-    global maximum is returned; out['n_modes'] counts the distinct local optima found and out['modes'] lists them.
-    Standard errors come from the curvature of the concentrated log-likelihood; with dfc=True they are multiplied by
-    sqrt(n/(n-p)), p = K+2 parameters per unit, the usual degrees-of-freedom correction for the downward-biased ML variance
-    (out['se_ml'] keeps the uncorrected ones)."""
+
+def _num_hess(f, x, h=1e-4):
+    K = len(x)
+    H = np.empty((K, K))
+    for a_ in range(K):
+        for c in range(a_, K):
+            ea, ec = np.zeros(K), np.zeros(K)
+            ea[a_], ec[c] = h, h
+            H[a_, c] = H[c, a_] = (f(x + ea + ec) - f(x + ea - ec) - f(x - ea + ec) + f(x - ea - ec)) / (4 * h * h)
+    return H
+
+
+def _pmg_core(Y, X, admissible=False):
+    """Concentrated PMG likelihood pieces.  admissible=True imposes phi_i <= 0 unit by unit: a unit whose unconstrained
+    adjustment coefficient is positive is re-fitted with phi_i = 0 (the constrained least-squares solution), so that it
+    carries no information on theta."""
     N, T, K = X.shape
     n = T - 1
-    dy = np.diff(Y, axis=1)                       # (N,n)
+    dy = np.diff(Y, axis=1)
     yl = Y[:, :-1]
     xl = X[:, :-1, :]
     dx = np.diff(X, axis=1)
     ones = np.ones((N, n, 1))
+    D0 = np.concatenate([ones, dx], axis=2)
+    b0 = np.linalg.solve(np.einsum("nti,ntj->nij", D0, D0), np.einsum("nti,nt->ni", D0, dy)[:, :, None])[:, :, 0]
+    ssr0 = ((dy - np.einsum("nti,ni->nt", D0, b0)) ** 2).sum(axis=1)
 
     def fit(th):
         z = yl - xl @ th
@@ -524,54 +550,89 @@ def pmg(Y, X, theta0=None, se=True, n_start=6, dfc=True, seed=0):
         Dty = np.einsum("nti,nt->ni", D, dy)
         b = np.linalg.solve(DtD, Dty[:, :, None])[:, :, 0]
         e = dy - np.einsum("nti,ni->nt", D, b)
-        return b, (e ** 2).sum(axis=1)
+        ssr = (e ** 2).sum(axis=1)
+        if admissible:
+            bad = b[:, 1] > 0
+            if bad.any():
+                ssr = np.where(bad, ssr0, ssr)
+                b = b.copy(); b[bad, 1] = 0.0
+        return b, ssr
 
     def negll(th):
         v = fit(th)[1]
         if np.any(v <= 0) or not np.all(np.isfinite(v)):
             return 1e12
         return 0.5 * n * np.log(v / n).sum()
+    return fit, negll, n
 
+
+def pmg(Y, X, theta0=None, se=True, n_start=6, n_random=0, dfc=True, seed=0, admissible=False, tol_grad=1e-3, sd_random=1.0):
+    """Pooled mean group (Pesaran, Shin & Smith 1999) by direct maximisation of the concentrated likelihood: common
+    long-run theta, unit-specific adjustment speed, intercept, short-run coefficients and variance.
+
+    The concentrated likelihood can be multimodal in small panels, so the maximiser (BFGS) is run from n_start starting
+    values (median MG, mean MG, zero, static pooled OLS, random perturbations of the median) plus n_random draws from a
+    wide distribution.  A solution is retained only if it satisfies the first- and second-order conditions numerically
+    (max |gradient| < tol_grad and a positive-definite Hessian of the negative log-likelihood); the BFGS status flag is
+    recorded but not used, because it often reports a loss of precision at a genuine optimum.  The reported estimate is
+    the converged solution with the highest likelihood found (not necessarily the global maximum).
+    Standard errors come from the curvature of the concentrated log-likelihood; with dfc=True they are multiplied by
+    sqrt(n/(n-p)), p = K+2 parameters per unit (out['se_ml'] keeps the uncorrected ones).
+    out['diag'] summarises convergence: number of starts, converged starts, distinct optima, whether a materially
+    different optimum (|difference in any slope| > 0.1) exists, and its likelihood-ratio distance from the best."""
+    N, T, K = X.shape
+    fit, negll, n = _pmg_core(Y, X, admissible)
+    rng = np.random.default_rng(seed)
     if theta0 is None:
         mg = mg_ecm(Y, X)["units"]
         pooled = np.linalg.lstsq(X.reshape(N * T, K), Y.reshape(-1), rcond=None)[0]
-        rng = np.random.default_rng(seed)
         med = np.clip(np.median(mg, axis=0), -3, 3)
         starts = [med, np.clip(mg.mean(0), -3, 3), np.zeros(K), np.clip(pooled, -3, 3)]
         starts += [med + rng.normal(0, 0.3, K) for _ in range(max(0, n_start - len(starts)))]
         starts = starts[:max(n_start, 1)]
+        starts += [rng.normal(0, sd_random, K) for _ in range(n_random)]
     else:
         starts = [np.asarray(theta0, float)]
-    sols = []
+    cand, n_fail = [], 0
     for s0 in starts:
         try:
             r = optimize.minimize(negll, s0, method="BFGS")
-            if np.isfinite(r.fun) and r.fun < 1e11:
-                sols.append((r.fun, r.x))
         except Exception:
-            pass
+            n_fail += 1
+            continue
+        if not (np.isfinite(r.fun) and r.fun < 1e11):
+            n_fail += 1
+            continue
+        g = _num_grad(negll, r.x)
+        if np.abs(g).max() < tol_grad:                       # first-order condition
+            cand.append((r.fun, r.x, bool(r.success), float(np.abs(g).max())))
+    # second-order condition, checked once per distinct stationary point
+    cand.sort(key=lambda a_: a_[0])
+    pd_ok = []                                               # (x, is_max)
+    sols, n_conv = [], 0
+    for c_ in cand:
+        hit = next((ok_ for x_, ok_ in pd_ok if np.max(np.abs(c_[1] - x_)) < 0.02), None)
+        if hit is None:
+            try:
+                hit = bool(np.linalg.eigvalsh(_num_hess(negll, c_[1])).min() > 0)
+            except Exception:
+                hit = False
+            pd_ok.append((c_[1], hit))
+        if hit:
+            n_conv += 1
+            sols.append(c_)
     if not sols:
-        raise RuntimeError("PMG maximisation failed from all starting values")
+        raise RuntimeError("PMG: no starting value reached a point satisfying the first- and second-order conditions")
     sols.sort(key=lambda a_: a_[0])
-    fbest, th = sols[0]
+    fbest, th = sols[0][0], sols[0][1]
     modes = []
-    for f_, x_ in sols:
+    for f_, x_, st_, g_ in sols:
         if not any(np.max(np.abs(x_ - m_[1])) < 0.02 for m_ in modes):
-            modes.append((f_, x_))
+            modes.append((f_, x_, st_, g_))
     phi = fit(th)[0][:, 1]
     pm_, pV = _nonpar_se(phi[:, None])
-    if se:
-        h = 1e-4
-        H = np.empty((K, K))
-        for a_ in range(K):
-            for c in range(a_, K):
-                ea, ec = np.zeros(K), np.zeros(K)
-                ea[a_], ec[c] = h, h
-                H[a_, c] = H[c, a_] = (negll(th + ea + ec) - negll(th + ea - ec)
-                                       - negll(th - ea + ec) + negll(th - ea - ec)) / (4 * h * h)
-        V_ml = np.linalg.inv(H)
-    else:
-        V_ml = np.full((K, K), np.nan)
+    H = _num_hess(negll, th)
+    V_ml = np.linalg.inv(H) if se else np.full((K, K), np.nan)
     corr = n / (n - (K + 2)) if dfc and n > K + 2 else 1.0
     out = _summ(th, V_ml * corr)
     out["se_ml"] = np.sqrt(np.diag(V_ml))
@@ -580,8 +641,49 @@ def pmg(Y, X, theta0=None, se=True, n_start=6, dfc=True, seed=0):
     out["phi_se"] = np.sqrt(pV[0, 0])
     out["negll"] = fbest
     out["n_modes"] = len(modes)
-    out["modes"] = [(float(f_), np.asarray(x_)) for f_, x_ in modes]
+    out["modes"] = [(float(f_), np.asarray(x_)) for f_, x_, _, _ in modes]
+    out["modes_info"] = [{"negll": float(f_), "theta": np.asarray(x_), "bfgs_flag": st_, "grad": g_,
+                          "hess_min_eig": float(np.linalg.eigvalsh(_num_hess(negll, x_)).min()),
+                          "n_phi_neg": int((fit(x_)[0][:, 1] < 0).sum())} for f_, x_, st_, g_ in modes]
+    alt = [m_ for m_ in modes[1:] if np.max(np.abs(m_[1] - th)) > 0.1]
+    out["diag"] = {"n_start": len(starts), "n_conv": n_conv, "n_fail": n_fail, "n_modes": len(modes),
+                   "bfgs_flag_best": sols[0][2], "grad_best": sols[0][3], "hess_min_eig": float(np.linalg.eigvalsh(H).min()),
+                   "material": len(alt) > 0, "lr_material": float(2 * (alt[0][0] - fbest)) if alt else np.nan,
+                   "dtheta_material": float(np.max(np.abs(alt[0][1] - th))) if alt else np.nan,
+                   "n_phi_pos": int((phi >= 0).sum()), "phi_min": float(phi.min()), "phi_max": float(phi.max())}
+    out["fit_fn"] = fit
+    out["negll_fn"] = negll
     return out
+
+
+def pmg_profile(Y, X, j, grid, admissible=False, n_random=8, seed=0):
+    """Profile of the concentrated PMG log-likelihood in the j-th long-run coefficient: for each value on the grid the
+    remaining coefficients are re-maximised (warm start from the neighbouring grid point plus random starts).
+    Returns a list of dicts with the profile log-likelihood, the full coefficient vector and the adjustment speeds."""
+    N, T, K = X.shape
+    fit, negll, n = _pmg_core(Y, X, admissible)
+    rng = np.random.default_rng(seed)
+    others = [k for k in range(K) if k != j]
+    res = []
+    prev = None
+    for v in grid:
+        def f_(o):
+            th = np.empty(K); th[j] = v; th[others] = o
+            return negll(th)
+        starts = ([prev] if prev is not None else []) + [np.zeros(K - 1)] + [rng.normal(0, 1, K - 1) for _ in range(n_random)]
+        best = None
+        for s0 in starts:
+            try:
+                r = optimize.minimize(f_, s0, method="BFGS")
+                if best is None or r.fun < best.fun:
+                    best = r
+            except Exception:
+                pass
+        prev = best.x
+        th = np.empty(K); th[j] = v; th[others] = best.x
+        phi = fit(th)[0][:, 1]
+        res.append({"value": float(v), "loglik": float(-best.fun), "theta": th, "phi": phi})
+    return res
 
 
 def hausman_mg_pmg(mg, pm, j=None):
@@ -655,6 +757,151 @@ def csdl_mg(Y, X, p_delta=1, p_bar=0):
     out = _summ(m, V)
     out["units"] = B
     out["df"] = len(t) - D.shape[1]
+    return out
+
+
+def cce_known_factors(Y, X, F, pooled=False):
+    """Infeasible CCE: unit regressions on the TRUE common factors F (T x r) instead of the cross-sectional averages
+    (mean group, or pooled with the robust variance of Pesaran 2006).  Benchmark for how much CCE loses by estimating
+    the factors."""
+    N, T, K = X.shape
+    H = np.column_stack([np.ones(T), F])
+    Mh = np.eye(T) - H @ np.linalg.pinv(H)
+    Bi = np.array([np.linalg.lstsq(Mh @ X[i], Mh @ Y[i], rcond=None)[0] for i in range(N)])
+    if not pooled:
+        m, V = _nonpar_se(Bi)
+        out = _summ(m, V); out["units"] = Bi
+        return out
+    Psi_i = [X[i].T @ Mh @ X[i] / T for i in range(N)]
+    bP = np.linalg.solve(sum(Psi_i), sum(X[i].T @ Mh @ Y[i] / T for i in range(N)))
+    bmg = Bi.mean(0)
+    R = sum(Psi_i[i] @ np.outer(Bi[i] - bmg, Bi[i] - bmg) @ Psi_i[i].T for i in range(N)) / (N - 1)
+    Pi = np.linalg.inv(sum(Psi_i) / N)
+    return _summ(bP, Pi @ R @ Pi / N)
+
+
+def cce_mg_hpj(Y, X):
+    """Half-panel jackknife bias-corrected CCE-MG (Chudik & Pesaran 2015, following Dhaene & Jochmans 2015):
+    theta_i^J = 2 theta_i - (theta_i^a + theta_i^b)/2 with the two halves of the sample (each with its own
+    cross-sectional averages); mean group of the corrected unit estimates, nonparametric standard errors."""
+    N, T, K = X.shape
+    a, b = np.arange(0, T // 2), np.arange(T // 2, T)
+    full = cce_mg(Y, X)["units"]
+    ua = cce_mg(Y[:, a], X[:, a])["units"]
+    ub = cce_mg(Y[:, b], X[:, b])["units"]
+    U = 2 * full - 0.5 * (ua + ub)
+    m, V = _nonpar_se(U)
+    out = _summ(m, V); out["units"] = U; out["df"] = len(a) - (2 * K + 2)
+    return out
+
+
+def cce_p_hpj(Y, X):
+    """Half-panel jackknife bias-corrected CCE-P; the variance is that of the full-sample CCE-P (as in Chudik & Pesaran 2015)."""
+    N, T, K = X.shape
+    a, b = np.arange(0, T // 2), np.arange(T // 2, T)
+    full = cce_pooled(Y, X)
+    bj = 2 * full["b"] - 0.5 * (cce_pooled(Y[:, a], X[:, a])["b"] + cce_pooled(Y[:, b], X[:, b])["b"])
+    return _summ(bj, full["V"])
+
+
+def _pca_factors(W, r):
+    """W: (N,T).  Returns F (T,r) normalised F'F/T = I and loadings L (N,r)."""
+    N, T = W.shape
+    val, vec = np.linalg.eigh(W.T @ W)
+    F = np.sqrt(T) * vec[:, ::-1][:, :r]
+    L = W @ F / T
+    return F, L
+
+
+def _ife_se(Xw, U, F, L):
+    """Cluster-robust (by country) variance of the interactive-effects estimator with Bai's (2009) Z transformation."""
+    N, T, K = Xw.shape
+    MF = np.eye(T) - F @ F.T / T
+    A = L @ np.linalg.pinv(L.T @ L / N) @ L.T                       # a_ik
+    MX = MF @ Xw
+    Z = MX - np.einsum("ik,ksj->isj", A, MX, optimize=True) / N
+    Dm = np.einsum("itk,itj->kj", Z, Z) / (N * T)
+    S = np.einsum("itk,it->ik", Z, U)                                # (N,K) cluster scores
+    meat = S.T @ S / (N * T) ** 2
+    Di = np.linalg.inv(Dm)
+    return Di @ meat @ Di * N / (N - 1)
+
+
+def ife(Y, X, r=2, maxit=1000, tol=1e-8):
+    """Interactive fixed effects (Bai 2009): y_it = a_i + x_it'b + l_i'F_t + e_it, iterating between least squares for b
+    and principal components for (F, l) on the within-demeaned data; r factors.  In the non-stationary case this is the
+    continuously-updated (Cup) estimator of Bai, Kao & Ng (2009) before bias correction."""
+    N, T, K = X.shape
+    Yw, Xw = within(Y), within(X)
+    Z = Xw.reshape(N * T, K)
+    b = np.linalg.lstsq(Z, Yw.reshape(-1), rcond=None)[0]
+    for it in range(maxit):
+        W = Yw - Xw @ b
+        F, L = _pca_factors(W, r)
+        MX = Xw - (F @ F.T / T) @ Xw                                      # M_F x_i (broadcast over units)
+        XtX = MX.reshape(-1, K).T @ Xw.reshape(-1, K)
+        Xty = MX.reshape(-1, K).T @ Yw.reshape(-1)
+        b_new = np.linalg.solve(XtX, Xty)
+        if np.max(np.abs(b_new - b)) < tol:
+            b = b_new
+            break
+        b = b_new
+    W = Yw - Xw @ b
+    F, L = _pca_factors(W, r)
+    U = W - L @ F.T
+    V = _ife_se(Xw, U, F, L)
+    out = _summ(b, V)
+    out["iter"] = it + 1
+    out["resid"] = U
+    return out
+
+
+def cupfm(Y, X, r=2, M=2, maxit=200, tol=1e-6):
+    """Continuously-updated fully modified estimator in the spirit of Bai, Kao & Ng (2009) for cointegrated panels with
+    global stochastic trends: at each iteration the r common factors are re-estimated by principal components from the
+    current residuals, and the slope is updated by a fully modified regression on the factor-projected data (unit-specific
+    long-run covariances of the factor-free residual and Delta x, Bartlett bandwidth M, as in FMOLS).  Our implementation
+    corrects the endogeneity and serial-correlation terms; it does not add the further correction for the estimated
+    loadings of BKN's CupFM.  Cluster-robust (country) standard errors with Bai's Z transformation."""
+    N, T, K = X.shape
+    Yw, Xw = within(Y), within(X)
+    b = ife(Y, X, r)["b"]
+    dX = np.diff(X, axis=1)                                          # (N,n,K)
+    Xw1 = Xw[:, 1:, :]
+    n = T - 1
+    wts = [1 - j / (M + 1) for j in range(1, M + 1)]
+    for it in range(maxit):
+        W = Yw - Xw @ b
+        F, L = _pca_factors(W, r)
+        U = W - L @ F.T
+        F1 = F[1:]
+        MF1 = np.eye(n) - F1 @ np.linalg.pinv(F1)
+        Wi = np.concatenate([U[:, 1:, None], dX], axis=2)            # (N,n,1+K)
+        Wi = Wi - Wi.mean(axis=1, keepdims=True)
+        G0 = np.einsum("ntp,ntq->npq", Wi, Wi) / n
+        Om, De = G0.copy(), G0.copy()
+        for j, w_ in zip(range(1, M + 1), wts):
+            Gj = np.einsum("ntp,ntq->npq", Wi[:, :-j], Wi[:, j:]) / n
+            Om = Om + w_ * (Gj + np.transpose(Gj, (0, 2, 1)))
+            De = De + w_ * Gj
+        gam = np.linalg.solve(Om[:, 1:, 1:], Om[:, 1:, 0][:, :, None])[:, :, 0]          # (N,K)
+        ystar = Yw[:, 1:] - np.einsum("ntk,nk->nt", dX, gam)
+        dstar = De[:, 1:, 0] - np.einsum("nkj,nj->nk", De[:, 1:, 1:], gam)
+        MX = MF1 @ Xw1
+        A = Xw1.reshape(-1, K).T @ MX.reshape(-1, K)
+        c = MX.reshape(-1, K).T @ ystar.reshape(-1) - n * dstar.sum(axis=0)
+        b_new = np.linalg.solve(A, c)
+        if np.max(np.abs(b_new - b)) < tol:
+            b = b_new
+            break
+        b = b_new
+    W = Yw - Xw @ b
+    F, L = _pca_factors(W, r)
+    U = W - L @ F.T
+    V = _ife_se(Xw, U, F, L)
+    out = _summ(b, V)
+    out["iter"] = it + 1
+    out["resid"] = U
     return out
 
 

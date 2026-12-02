@@ -1,0 +1,8 @@
+estimator,b,se
+"PMG, highest maximum found (baseline)",0.5654008423647855,0.0976459524073056
+"PMG, admissible adjustment imposed ($\phi_i\le0$)",0.5589126468843677,0.08530245595037382
+"PMG, the 14 countries with $\hat\phi_i<0$",0.5589125977148811,0.08530247046916375
+"Interactive fixed effects (Bai 2009), 2 factors",-0.11579678801458831,0.07101760609868543
+"CupFM-type (Bai, Kao and Ng 2009), 2 factors",-0.21528962682331537,0.06949166442341904
+"CCE-MG, half-panel jackknife bias correction",0.26155089591931224,0.11383518810574282
+"CCE-P, half-panel jackknife bias correction",0.23960031326189557,0.05070585324518668

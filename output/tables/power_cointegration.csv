@@ -1,8 +1,161 @@
-Scenario,Kao,Pedroni group-ADF,Pedroni panel-ADF,Westerlund Gt,Westerlund Pt
-No cointegration (size),0.094,0.074,0.082,0.176,0.146
-"Cointegration, $\rho=0.5$",0.984,0.882,0.946,0.984,0.998
-"Cointegration, unbounded regressor",0.974,0.874,0.928,0.992,0.998
-"Cointegration, $\rho=0.85$",0.808,0.17,0.18,0.436,0.542
-"Cointegration, heterogeneous slopes",0.068,0.546,0.478,0.796,0.772
-"Cointegration, $\rho=0.85$, heterogeneous slopes",0.082,0.106,0.096,0.21,0.236
-Heterogeneity + loadings + measurement error,0.028,0.404,0.364,0.59,0.546
+design,test,rej05
+S3,Kao,0.116
+S3,Ped. group,0.064
+S3,Ped. panel,0.076
+S3,Ped. group (dep.),0.064
+S3,Ped. panel (dep.),0.078
+S3,West. Gt,0.172
+S3,West. Pt,0.194
+S3,CIPS(0),0.004
+S3,CIPS(1),0.02
+S3,"CIPS(1), trend",0.022
+S3-exp,Kao,0.354
+S3-exp,Ped. group,0.07
+S3-exp,Ped. panel,0.148
+S3-exp,Ped. group (dep.),0.07
+S3-exp,Ped. panel (dep.),0.154
+S3-exp,West. Gt,0.138
+S3-exp,West. Pt,0.128
+S3-exp,CIPS(0),0.006
+S3-exp,CIPS(1),0.012
+S3-exp,"CIPS(1), trend",0.012
+S3-pers,Kao,0.116
+S3-pers,Ped. group,0.064
+S3-pers,Ped. panel,0.072
+S3-pers,Ped. group (dep.),0.064
+S3-pers,Ped. panel (dep.),0.074
+S3-pers,West. Gt,0.162
+S3-pers,West. Pt,0.182
+S3-pers,CIPS(0),0.006
+S3-pers,CIPS(1),0.032
+S3-pers,"CIPS(1), trend",0.034
+S3-mix,Kao,0.112
+S3-mix,Ped. group,0.036
+S3-mix,Ped. panel,0.044
+S3-mix,Ped. group (dep.),0.036
+S3-mix,Ped. panel (dep.),0.046
+S3-mix,West. Gt,0.114
+S3-mix,West. Pt,0.118
+S3-mix,CIPS(0),0.004
+S3-mix,CIPS(1),0.02
+S3-mix,"CIPS(1), trend",0.022
+S1,Kao,0.994
+S1,Ped. group,0.884
+S1,Ped. panel,0.934
+S1,Ped. group (dep.),0.884
+S1,Ped. panel (dep.),0.936
+S1,West. Gt,0.99
+S1,West. Pt,0.996
+S1,CIPS(0),0.004
+S1,CIPS(1),0.02
+S1,"CIPS(1), trend",0.022
+S1U,Kao,0.982
+S1U,Ped. group,0.848
+S1U,Ped. panel,0.938
+S1U,Ped. group (dep.),0.848
+S1U,Ped. panel (dep.),0.948
+S1U,West. Gt,1.0
+S1U,West. Pt,1.0
+S1U,CIPS(0),0.24
+S1U,CIPS(1),0.236
+S1U,"CIPS(1), trend",0.034
+S1L,Kao,0.986
+S1L,Ped. group,0.894
+S1L,Ped. panel,0.948
+S1L,Ped. group (dep.),0.894
+S1L,Ped. panel (dep.),0.956
+S1L,West. Gt,0.998
+S1L,West. Pt,0.998
+S1L,CIPS(0),0.012
+S1L,CIPS(1),0.046
+S1L,"CIPS(1), trend",0.016
+S1-mix,Kao,0.992
+S1-mix,Ped. group,0.848
+S1-mix,Ped. panel,0.922
+S1-mix,Ped. group (dep.),0.848
+S1-mix,Ped. panel (dep.),0.928
+S1-mix,West. Gt,0.988
+S1-mix,West. Pt,0.998
+S1-mix,CIPS(0),0.004
+S1-mix,CIPS(1),0.02
+S1-mix,"CIPS(1), trend",0.022
+S2,Kao,0.87
+S2,Ped. group,0.14
+S2,Ped. panel,0.152
+S2,Ped. group (dep.),0.14
+S2,Ped. panel (dep.),0.162
+S2,West. Gt,0.4
+S2,West. Pt,0.488
+S2,CIPS(0),0.004
+S2,CIPS(1),0.02
+S2,"CIPS(1), trend",0.022
+S1H,Kao,0.14
+S1H,Ped. group,0.602
+S1H,Ped. panel,0.544
+S1H,Ped. group (dep.),0.602
+S1H,Ped. panel (dep.),0.552
+S1H,West. Gt,0.88
+S1H,West. Pt,0.89
+S1H,CIPS(0),0.004
+S1H,CIPS(1),0.02
+S1H,"CIPS(1), trend",0.022
+S2H,Kao,0.118
+S2H,Ped. group,0.102
+S2H,Ped. panel,0.116
+S2H,Ped. group (dep.),0.102
+S2H,Ped. panel (dep.),0.124
+S2H,West. Gt,0.268
+S2H,West. Pt,0.35
+S2H,CIPS(0),0.004
+S2H,CIPS(1),0.02
+S2H,"CIPS(1), trend",0.022
+S1F,Kao,0.334
+S1F,Ped. group,0.644
+S1F,Ped. panel,0.618
+S1F,Ped. group (dep.),0.644
+S1F,Ped. panel (dep.),0.63
+S1F,West. Gt,0.926
+S1F,West. Pt,0.926
+S1F,CIPS(0),0.004
+S1F,CIPS(1),0.02
+S1F,"CIPS(1), trend",0.022
+S1M,Kao,0.992
+S1M,Ped. group,0.888
+S1M,Ped. panel,0.944
+S1M,Ped. group (dep.),0.888
+S1M,Ped. panel (dep.),0.948
+S1M,West. Gt,0.992
+S1M,West. Pt,1.0
+S1M,CIPS(0),0.104
+S1M,CIPS(1),0.018
+S1M,"CIPS(1), trend",0.026
+S1P,Kao,0.992
+S1P,Ped. group,0.87
+S1P,Ped. panel,0.938
+S1P,Ped. group (dep.),0.87
+S1P,Ped. panel (dep.),0.952
+S1P,West. Gt,0.986
+S1P,West. Pt,0.998
+S1P,CIPS(0),0.014
+S1P,CIPS(1),0.03
+S1P,"CIPS(1), trend",0.028
+S1R,Kao,0.988
+S1R,Ped. group,0.814
+S1R,Ped. panel,0.91
+S1R,Ped. group (dep.),0.814
+S1R,Ped. panel (dep.),0.916
+S1R,West. Gt,0.802
+S1R,West. Pt,0.9
+S1R,CIPS(0),0.086
+S1R,CIPS(1),0.052
+S1R,"CIPS(1), trend",0.044
+S4,Kao,0.066
+S4,Ped. group,0.42
+S4,Ped. panel,0.358
+S4,Ped. group (dep.),0.42
+S4,Ped. panel (dep.),0.366
+S4,West. Gt,0.798
+S4,West. Pt,0.752
+S4,CIPS(0),0.014
+S4,CIPS(1),0.03
+S4,"CIPS(1), trend",0.028

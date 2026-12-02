@@ -1,0 +1,17 @@
+\begin{tabular}{lrr}\toprule
+Estimator / rule & Positive \% & Two-sided \% \\
+\midrule
+TWFE & 5.5 & 11.6 \\
+FMOLS--GM & 3.1 & 6.2 \\
+DOLS pooled & 6.2 & 13.0 \\
+DOLS--GM (0,0) & 3.5 & 7.2 \\
+PMG & 29.3 & 56.2 \\
+MG & 2.1 & 4.4 \\
+CCE--MG & 3.9 & 6.9 \\
+CCE--P & 3.6 & 7.0 \\
+CS--DL & 3.3 & 6.7 \\
+\midrule
+Search over all nine & 38.4 & 68.7 \\
+Search without PMG & 16.6 & 33.1 \\
+\bottomrule\end{tabular}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize S3 (no cointegration), $N=17$, $T=24$, 2,000 replications with all nine estimators available. Positive: share (\%) with $t>1.96$; two-sided: share with $|t|>1.96$. The $t$-statistics are strongly dependent across estimators (mean pairwise correlation 0.35), so the search rate is far below the 1-(0.975)$^9$ that independence would imply, but far above the single-test rate. A joint (single-step max-$t$) critical value that controls the probability of at least one false positive at 5\% in S3 is 5.59 for the nine estimators (2.68 without PMG); the stepwise procedure of Romano and Wolf (2005) refines this idea.\end{minipage}

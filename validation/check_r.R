@@ -70,6 +70,41 @@ add("PMG (global ML, year means removed)", best$par, se_pmg)
 cat("PMG (R): distinct local optima (rounded to 0.02):", length(unique(round(sapply(sols, function(r) r$par[3]) / 0.02))), "; best negll =", best$value, "
 ")
 
+
+# CS-DL (Chudik, Mohaddes, Pesaran & Raissi 2016) with p_delta = 1 and contemporaneous averages: unit-by-unit OLS of y_t on
+# (1, x_t, dx_t, ybar_t, xbar_t), t = 2..T, written from scratch with lm(); mean group with nonparametric standard errors.
+d <- d[order(d$iso3, d$year), ]
+yrs <- sort(unique(d$year))
+ybar <- as.numeric(tapply(d$ln_gdppc, d$year, mean)[as.character(yrs)])
+xbar <- sapply(vars, function(v) as.numeric(tapply(d[[v]], d$year, mean)[as.character(yrs)]))
+cs <- t(sapply(unique(d$iso3), function(i) {
+  s <- d[d$iso3 == i, ]; s <- s[order(s$year), ]
+  X <- as.matrix(s[, vars]); y <- s$ln_gdppc; dX <- apply(X, 2, diff)
+  fit <- lm(y[-1] ~ X[-1, ] + dX + ybar[-1] + xbar[-1, ])
+  as.numeric(coef(fit)[2:5])
+}))
+colnames(cs) <- vars
+add("CS-DL", colMeans(cs), apply(cs, 2, sd) / sqrt(nrow(cs)))
+
+# Interactive fixed effects (Bai 2009), two factors: independent implementation (alternating least squares with eigen()) on
+# country-demeaned data.  Only the coefficients are compared (standard errors reported as NA).
+Ym <- t(sapply(unique(d$iso3), function(i) { s <- d[d$iso3 == i, ]; y <- s$ln_gdppc[order(s$year)]; y - mean(y) }))
+Xl <- lapply(vars, function(v) t(sapply(unique(d$iso3), function(i) { s <- d[d$iso3 == i, ]; x <- s[[v]][order(s$year)]; x - mean(x) })))
+TT <- ncol(Ym)
+b <- solve(sapply(Xl, function(a) sapply(Xl, function(c) sum(a * c))), sapply(Xl, function(a) sum(a * Ym)))
+for (it in 1:2000) {
+  W <- Ym - Reduce(`+`, Map(function(x, bk) bk * x, Xl, b))
+  ev <- eigen(t(W) %*% W, symmetric = TRUE)
+  Fh <- sqrt(TT) * ev$vectors[, 1:2]
+  P <- Fh %*% t(Fh) / TT
+  MX <- lapply(Xl, function(x) x - x %*% P)
+  bn <- solve(sapply(MX, function(a) sapply(Xl, function(c) sum(a * c))), sapply(MX, function(a) sum(a * Ym)))
+  if (max(abs(bn - b)) < 1e-10) { b <- bn; break }
+  b <- bn
+}
+names(b) <- vars
+add("IFE (2 factors)", b, setNames(rep(NA, length(vars)), vars))
+
 res <- do.call(rbind, out)
 write.csv(res, "external_results_r.csv", row.names = FALSE)
 cat("written external_results_r.csv\n")

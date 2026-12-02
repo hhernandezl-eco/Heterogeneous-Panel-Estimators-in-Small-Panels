@@ -134,10 +134,13 @@ ind = np.mean([fmols_independent(Yd[i], Xd[i]) for i in range(N)], axis=0)
 add("FMOLS-GM", "max |b - independent loop implementation|", f"{np.abs(fm['b'] - ind).max():.2e}", np.abs(fm["b"] - ind).max() < 1e-8)
 
 # ---------------------------------------------------------------- 6. PMG: optimum from several starts + analytic information matrix
-pm = E.pmg(Yd, Xd)
-gl = [E.pmg(Yd, Xd, n_start=14, seed=sd)["b"] for sd in (11, 12, 13)]          # more (random) starting values
-add("PMG", "global maximum unchanged with 14 starting values (max |diff|)", f"{np.abs(np.array(gl) - pm['b']).max():.2e}", np.abs(np.array(gl) - pm["b"]).max() < 1e-3)
-rows.append(["PMG", "distinct local optima of the concentrated likelihood in the empirical panel", str(pm["n_modes"]), "info"])
+pm = E.pmg(Yd, Xd, n_random=100)
+gl = [E.pmg(Yd, Xd, n_random=100, seed=sd)["b"] for sd in (11, 12)]           # two further sets of 100 random starting values
+add("PMG", "highest maximum found unchanged with other sets of 106 starting values (max |diff|)", f"{np.abs(np.array(gl) - pm['b']).max():.2e}", np.abs(np.array(gl) - pm["b"]).max() < 1e-3)
+rows.append(["PMG", "distinct maxima of the concentrated likelihood in the empirical panel", str(pm["n_modes"]), "info"])
+gmax = max(m_["grad"] for m_ in pm["modes_info"]); hmin = min(m_["hess_min_eig"] for m_ in pm["modes_info"])
+add("PMG", "every reported maximum: largest |gradient| (first-order condition)", f"{gmax:.1e}", gmax < 1e-3)
+add("PMG", "every reported maximum: smallest Hessian eigenvalue of -loglik (second-order condition)", f"{hmin:.2f}", hmin > 0)
 print("INFO  PMG: local optima in the empirical panel:", pm["n_modes"])
 
 def pmg_info(Y, X, th):
@@ -206,6 +209,30 @@ cov = np.array(cov); bias = np.array(bias)
 add("CCE-MG", "coverage of 95% CI, ideal DGP (exogenous, heterogeneous slopes, N=17, T=24, K=2)", f"{cov.mean():.3f}", cov.mean() > 0.88)
 add("CCE-MG", "bias in the ideal DGP", f"{np.abs(bias.mean(0)).max():.3f}", np.abs(bias.mean(0)).max() < 0.03)
 
+# Added estimators in a design with global I(1) factors (Bai, Kao & Ng 2009): homogeneous slope 0.5, x_it = gamma_i g_t + RW,
+# y_it = a_i + 0.5 x_it + l1_i g_t + l2_i h_t + u_it with g, h random walks; u_it = v_it + c * eps_it (endogeneity if c > 0)
+def sim_bkn(rng, N, T, c):
+    g = np.cumsum(rng.standard_normal(T)); h = np.cumsum(rng.standard_normal(T))
+    l1, gm, l2 = rng.uniform(0.5, 1.5, N), rng.uniform(0.5, 1.5, N), rng.uniform(-0.5, 1.5, N)
+    eps = rng.standard_normal((N, T))
+    x = gm[:, None] * g[None, :] + np.cumsum(eps, axis=1)
+    y = 0.1 * np.arange(N)[:, None] + 0.5 * x + l1[:, None] * g[None, :] + l2[:, None] * h[None, :] + rng.standard_normal((N, T)) + c * 0.6 * eps
+    return y, x[:, :, None]
+for (Nn, Tt) in ((17, 24), (30, 60)):
+    acc = {k: [] for k in ("IFE", "CupFM", "HPJ CCE-P", "CCE-P")}
+    acc0 = {k: [] for k in ("IFE", "CupFM")}
+    for r_i in range(200):
+        rg = np.random.default_rng(500 + r_i)
+        y_, x_ = sim_bkn(rg, Nn, Tt, 1.0)
+        acc["IFE"].append(E.ife(y_, x_, 2)["b"][0]); acc["CupFM"].append(E.cupfm(y_, x_, 2)["b"][0])
+        acc["HPJ CCE-P"].append(E.cce_p_hpj(y_, x_)["b"][0]); acc["CCE-P"].append(E.cce_pooled(y_, x_)["b"][0])
+        y0, x0 = sim_bkn(np.random.default_rng(900 + r_i), Nn, Tt, 0.0)
+        acc0["IFE"].append(E.ife(y0, x0, 2)["b"][0]); acc0["CupFM"].append(E.cupfm(y0, x0, 2)["b"][0])
+    b_ = {k: np.mean(v) - 0.5 for k, v in acc.items()}; b0 = {k: np.mean(v) - 0.5 for k, v in acc0.items()}
+    add("IFE, CupFM", f"bias with exogenous I(1) regressor and I(1) factors (N={Nn}, T={Tt})", f"{b0['IFE']:+.3f}, {b0['CupFM']:+.3f}", max(abs(b0['IFE']), abs(b0['CupFM'])) < 0.02)
+    add("IFE vs CupFM", f"bias with endogenous I(1) regressor (N={Nn}, T={Tt}): CupFM corrects part of the second-order bias", f"{b_['IFE']:+.3f} vs {b_['CupFM']:+.3f}", abs(b_["CupFM"]) < abs(b_["IFE"]))
+    add("HPJ CCE-P", f"bias with endogenous I(1) regressor (N={Nn}, T={Tt}), jackknife vs uncorrected", f"{b_['HPJ CCE-P']:+.3f} vs {b_['CCE-P']:+.3f}", abs(b_["HPJ CCE-P"]) < abs(b_["CCE-P"]), info=True)
+
 # Westerlund/Pedroni null size under independent random walks (no CSD): should be near nominal
 rej = []
 for r_i in range(120):
@@ -217,7 +244,7 @@ add("Pedroni-type", "size at 5% under independent random walks (120 reps)", f"{n
 
 pd.DataFrame(rows, columns=["estimator", "check", "value", "status"]).to_csv(TAB / "code_validation.csv", index=False)
 note = ("Internal validation of the routines. Agreement checks compare each routine with an independent "
-        "implementation (statsmodels, linearmodels, an explicit loop implementation of FMOLS, an analytic information matrix for PMG); coverage checks use the "
+        "implementation (statsmodels, linearmodels, an explicit loop implementation of FMOLS, an analytic information matrix for PMG); coverage and bias checks use the "
         "exactly specified design of each estimator. The external cross-check against R and Stata is described in the appendix and in the folder \\texttt{validation/}.")
 (TAB / "tab_validation_code.tex").write_text(tabular([[a, b.replace("%", "\\%").replace("_", "\\_"), c, d] for a, b, c, d in rows], "llrl",
                                                        header=[["Routine", "Check", "Value", "Status"]], note=note, resize=True), encoding="utf-8")

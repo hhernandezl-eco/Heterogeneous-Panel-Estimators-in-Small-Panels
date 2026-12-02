@@ -11,3 +11,8 @@ __pycache__/
 Thumbs.db
 desktop.ini
 validation/*.log
+# reviewer reports, journal versions and the revised manuscript are not part of the replication package
+Major Revisions/
+MDPI version for Major Revisions/
+Revised Manuscript R1/
+sync_manuscript.sh

@@ -66,6 +66,24 @@ ax.set_ylabel("Internet users (% of population)")
 ax.legend(loc="upper left")
 ps.save(fig, FIG / "fig_internet_paths.pdf")
 
+# ---------------- Fig 1b: observed shares and fitted logistic diffusion curves (calibration, Section 2.3) ----------------
+from scipy.optimize import curve_fit
+tt = np.arange(len(wide.index), dtype=float)
+logi = lambda t, s, c: 100.0 / (1.0 + np.exp(-s * (t - c)))
+isos = list(wide.columns)
+fig, axs = plt.subplots(3, 6, figsize=(7.6, 4.6), sharex=True, sharey=True)
+for ax, iso in zip(axs.flat, isos):
+    (s_, c_), _ = curve_fit(logi, tt, wide[iso].to_numpy(), p0=[0.3, 12.0], maxfev=20000)
+    ax.plot(wide.index, wide[iso], "o", ms=1.8, color=ps.BLUE)
+    ax.plot(wide.index, logi(tt, s_, c_), color=ps.ORANGE, lw=1.1)
+    ax.set_title(LATAM[iso], fontsize=6.5, pad=2)
+    ax.tick_params(labelsize=5.5)
+for ax in list(axs.flat)[len(isos):]:
+    ax.axis("off")
+axs[1, 0].set_ylabel("Internet users (%)", fontsize=7)
+fig.tight_layout(pad=0.4)
+ps.save(fig, FIG / "fig_internet_fits.pdf")
+
 # ---------------- Fig 2: pooled vs. within relation ----------------
 fig, axs = plt.subplots(1, 2, figsize=(7.0, 3.3))
 ax = axs[0]

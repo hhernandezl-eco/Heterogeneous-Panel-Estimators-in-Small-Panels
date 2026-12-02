@@ -1,17 +1,17 @@
 \resizebox{\tablewidth}{!}{%
-\begin{tabular}{lrrrrrrrrr}\toprule
- & \multicolumn{3}{c}{S1N: exogenous regressors} & \multicolumn{3}{c}{S1: endogenous regressors} & \multicolumn{3}{c}{S1U: S1 with unbounded regressor} \\
-Estimator & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% \\
+\begin{tabular}{lrrrrrrrrrrrr}\toprule
+ & \multicolumn{3}{c}{S1N: exogenous regressors} & \multicolumn{3}{c}{S1: endogenous regressors} & \multicolumn{3}{c}{S1U: unbounded I(1) adoption} & \multicolumn{3}{c}{S1L: bounded adoption, stochastic index} \\
+Estimator & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% \\
 \midrule
-TWFE & -0.000 & 0.040 & 91 & +0.040 & 0.059 & 81 & +0.033 & 0.046 & 74 \\
-FMOLS--GM & -0.000 & 0.061 & 94 & +0.069 & 0.097 & 80 & +0.070 & 0.086 & 67 \\
-DOLS pooled & -0.000 & 0.053 & 90 & +0.014 & 0.055 & 90 & +0.009 & 0.039 & 87 \\
-DOLS--GM (0,0) & +0.000 & 0.080 & 94 & +0.046 & 0.095 & 89 & +0.047 & 0.075 & 86 \\
-PMG & +0.001 & 0.072 & 79 & +0.003 & 0.071 & 82 & +0.001 & 0.047 & 84 \\
-MG & +0.003 & 0.265 & 94 & +0.020 & 0.306 & 93 & +0.016 & 0.275 & 92 \\
-CCE--MG & -0.002 & 0.064 & 94 & +0.109 & 0.132 & 63 & +0.119 & 0.131 & 35 \\
-CCE--P & -0.002 & 0.052 & 93 & +0.078 & 0.099 & 73 & +0.098 & 0.109 & 47 \\
-CS--DL & -0.000 & 0.106 & 94 & +0.076 & 0.135 & 87 & +0.088 & 0.119 & 78 \\
+TWFE & -0.002 & 0.055 & 91 & +0.022 & 0.067 & 90 & +0.035 & 0.046 & 73 & +0.027 & 0.050 & 86 \\
+FMOLS--GM & -0.000 & 0.102 & 92 & +0.064 & 0.127 & 88 & +0.073 & 0.088 & 62 & +0.064 & 0.093 & 82 \\
+DOLS pooled & -0.001 & 0.071 & 90 & +0.008 & 0.072 & 90 & +0.010 & 0.037 & 88 & +0.009 & 0.049 & 89 \\
+DOLS--GM (0,0) & -0.002 & 0.129 & 92 & +0.040 & 0.138 & 91 & +0.048 & 0.075 & 83 & +0.040 & 0.093 & 89 \\
+PMG & -0.002 & 0.099 & 82 & -0.001 & 0.097 & 83 & +0.003 & 0.046 & 85 & +0.001 & 0.065 & 83 \\
+MG & -0.009 & 0.477 & 93 & +0.031 & 0.750 & 93 & +0.041 & 0.679 & 92 & +0.023 & 0.358 & 93 \\
+CCE--MG & -0.002 & 0.112 & 92 & +0.109 & 0.162 & 80 & +0.120 & 0.130 & 31 & +0.110 & 0.135 & 64 \\
+CCE--P & -0.003 & 0.091 & 93 & +0.082 & 0.131 & 85 & +0.100 & 0.109 & 40 & +0.087 & 0.110 & 70 \\
+CS--DL & -0.004 & 0.170 & 92 & +0.084 & 0.194 & 89 & +0.084 & 0.113 & 77 & +0.073 & 0.136 & 88 \\
 \bottomrule\end{tabular}
 }
-\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications per scenario. Statistic: slope on the bounded digital-adoption regressor (true value 0.30 except in S3). Bias = mean estimate minus truth; RMSE around the truth; Cov.\% = coverage of the nominal 95\% interval constructed with the estimator's own standard error.\end{minipage}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications per design (common random numbers across designs). Slope on the digital-adoption regressor (true value 0.30 except in S3). Bias = mean estimate minus the true value; RMSE around the true value; Cov.\% = coverage of the nominal 95\% interval built with the estimator's own standard error. Statistics use the replications in which the estimator returned finite estimates (Table~\ref{Stab:mcsuccess}). S1U: the adoption regressor is an unbounded I(1) random walk; S1L: bounded, with a random walk in the logistic index.\end{minipage}

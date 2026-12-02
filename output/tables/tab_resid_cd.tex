@@ -1,0 +1,23 @@
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{llrrrrr}\toprule
+Table & Model & Periods & CD & $p$ & $\bar\rho$ & $|\bar\rho|$ \\
+\midrule
+Static & Fixed effects (country) & 24 & 14.7 & $<$0.001 & 0.26 & 0.48 \\
+Static & Two-way fixed effects & 24 & -2.8 & 0.004 & -0.05 & 0.41 \\
+\midrule
+Long-run & FMOLS-GM & 24 & 1.4 & 0.173 & 0.02 & 0.22 \\
+Long-run & DOLS pooled & 21 & -2.9 & 0.004 & -0.05 & 0.43 \\
+Long-run & DOLS-GM (0,0) & 24 & 0.7 & 0.466 & 0.01 & 0.23 \\
+Long-run & PMG & 23 & 0.6 & 0.558 & 0.01 & 0.20 \\
+Long-run & MG & 23 & 1.1 & 0.262 & 0.02 & 0.21 \\
+Long-run & CCE-MG & 24 & 0.9 & 0.345 & 0.02 & 0.22 \\
+Long-run & CCE-P & 24 & -2.8 & 0.006 & -0.05 & 0.29 \\
+Long-run & CS-DL & 23 & 1.9 & 0.057 & 0.03 & 0.19 \\
+\midrule
+Local projections & LP, $h=0$ (GDP response) & 21 & -2.6 & 0.010 & -0.05 & 0.24 \\
+Local projections & LP, $h=2$ (GDP response) & 19 & -2.7 & 0.007 & -0.05 & 0.36 \\
+Local projections & LP, $h=4$ (GDP response) & 17 & -2.5 & 0.012 & -0.05 & 0.44 \\
+Local projections & LP, $h=6$ (GDP response) & 15 & -2.5 & 0.013 & -0.06 & 0.52 \\
+\bottomrule\end{tabular}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize Residuals of each fitted model (data and specifications as in the corresponding tables). CD: Pesaran's statistic of cross-sectional dependence, $N(0,1)$ under independence (1\% critical value 2.58); $\bar\rho$ and $|\bar\rho|$: mean and mean absolute pairwise correlation of the residuals across the 17 countries. Country-clustered standard errors assume independent countries; they are defensible where the residual dependence is weak.\end{minipage}

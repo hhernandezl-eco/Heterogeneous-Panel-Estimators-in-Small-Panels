@@ -29,14 +29,17 @@ for name, label in (("external_results_r.csv", "R"), ("external_results_stata.cs
     print(f"\n{name}: maximum absolute differences")
     print(g.round(4).to_string())
     pkg = {"R": {"CCE-MG": "plm::pcce (mg)", "CCE-P": "plm::pcce (p)", "TWFE": "plm (two-way), vcovHC sss",
-                 "FMOLS": "cointReg (FM, Bartlett)", "DOLS": "stats::lm", "PMG": "independent R implementation (optim)"},
+                 "FMOLS": "cointReg (FM, Bartlett)", "DOLS": "stats::lm", "PMG": "independent R implementation (optim)",
+                 "CS-DL": "stats::lm, unit by unit with explicit averages", "IFE": "independent R implementation (eigen)"},
            "Stata": {}}[label]
     for est, r in g.iterrows():
         key = next((k for k in pkg if est.startswith(k)), None)
-        rows.append([label, est.replace("_", "\\_"), pkg.get(key, "--"), f"{r.dcoef:.4f}", f"{r.dse:.4f}"])
+        rows.append([label, est.replace("_", "\\_"), pkg.get(key, "--"), f"{r.dcoef:.4f}", (f"{r.dse:.4f}" if pd.notna(r.dse) else "--")])
 if rows:
     note = ("Maximum absolute difference over the four slopes between the Python estimates and the external implementations, on the same 408 observations. "
             "The group-mean FMOLS differs slightly because \\texttt{cointReg} uses its own long-run variance conventions (centring, divisor and kernel scaling); "
-            "all other estimators coincide to four decimals. TWFE standard errors use the Stata/\\texttt{plm} small-sample convention.")
+            "all other estimators coincide to four decimals. TWFE standard errors use the Stata/\\texttt{plm} small-sample convention. "
+            "CS-DL and the interactive-effects estimator (IFE) are compared with implementations written independently in R, because no packaged routine was available; "
+            "for IFE only the coefficients are compared.")
     (TAB / "tab_validation_external.tex").write_text(tabular(rows, "llcrr", header=[["Software", "Estimator", "Package / routine", "Max $|\\Delta$ coef.$|$", "Max $|\\Delta$ s.e.$|$"]],
                                                               note=note, resize=True), encoding="utf-8")

@@ -1,17 +1,17 @@
 \resizebox{\tablewidth}{!}{%
-\begin{tabular}{lrrrrrrrrr}\toprule
- & \multicolumn{3}{c}{S1M: measurement error} & \multicolumn{3}{c}{S2H: persistent errors, heterog. slopes} & \multicolumn{3}{c}{S4: combined} \\
-Estimator & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% \\
+\begin{tabular}{lrrrrrrrrrrrr}\toprule
+ & \multicolumn{3}{c}{S1F: loadings tied to adoption} & \multicolumn{3}{c}{S1M: i.i.d. measurement error} & \multicolumn{3}{c}{S1P: persistent measurement error} & \multicolumn{3}{c}{S1R: reverse causality} \\
+Estimator & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% \\
 \midrule
-TWFE & -0.074 & 0.082 & 41 & +0.102 & 0.192 & 86 & -0.029 & 0.179 & 83 \\
-FMOLS--GM & -0.118 & 0.125 & 19 & +0.121 & 0.187 & 83 & -0.105 & 0.137 & 66 \\
-DOLS pooled & -0.013 & 0.052 & 90 & +0.088 & 0.219 & 88 & +0.059 & 0.270 & 82 \\
-DOLS--GM (0,0) & -0.103 & 0.119 & 56 & +0.114 & 0.197 & 86 & -0.091 & 0.144 & 79 \\
-PMG & -0.065 & 0.095 & 67 & +0.527 & 24.102 & 49 & -0.119 & 0.298 & 57 \\
-MG & -0.130 & 0.244 & 65 & +0.966 & 29.412 & 94 & -0.112 & 3.405 & 87 \\
-CCE--MG & -0.169 & 0.174 & 1 & +0.138 & 0.165 & 62 & -0.167 & 0.173 & 4 \\
-CCE--P & -0.140 & 0.146 & 10 & +0.126 & 0.160 & 69 & -0.134 & 0.145 & 26 \\
-CS--DL & -0.146 & 0.163 & 42 & +0.126 & 0.176 & 80 & -0.141 & 0.161 & 50 \\
+TWFE & +0.653 & 0.725 & 14 & +0.007 & 0.064 & 90 & -0.114 & 0.131 & 51 & +0.120 & 0.134 & 43 \\
+FMOLS--GM & +0.227 & 0.284 & 62 & +0.018 & 0.109 & 92 & -0.175 & 0.203 & 56 & +0.179 & 0.197 & 39 \\
+DOLS pooled & +0.659 & 0.741 & 14 & +0.007 & 0.074 & 90 & -0.102 & 0.126 & 62 & +0.162 & 0.177 & 27 \\
+DOLS--GM (0,0) & +0.201 & 0.276 & 74 & +0.008 & 0.134 & 92 & -0.178 & 0.216 & 65 & +0.073 & 0.125 & 84 \\
+PMG & +0.273 & 0.442 & 46 & -0.012 & 0.100 & 83 & -0.130 & 0.167 & 50 & -0.011 & 0.098 & 83 \\
+MG & +0.392 & 7.168 & 85 & -0.008 & 0.449 & 93 & -0.185 & 0.552 & 74 & -0.241 & 1.389 & 91 \\
+CCE--MG & +0.101 & 0.159 & 82 & +0.010 & 0.112 & 92 & -0.235 & 0.261 & 42 & +0.108 & 0.138 & 71 \\
+CCE--P & +0.068 & 0.129 & 86 & +0.018 & 0.099 & 92 & -0.194 & 0.219 & 48 & +0.158 & 0.177 & 48 \\
+CS--DL & +0.079 & 0.194 & 89 & +0.008 & 0.172 & 94 & -0.217 & 0.271 & 69 & -0.020 & 0.133 & 93 \\
 \bottomrule\end{tabular}
 }
-\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications per scenario. Statistic: slope on the bounded digital-adoption regressor (true value 0.30 = mean of the country slopes). Bias = mean estimate minus truth; RMSE around the truth; Cov.\% = coverage of the nominal 95\% interval constructed with the estimator's own standard error. S1H/S2H: country slopes $\theta_{ik}=\theta_k+\sigma_k\nu_{ik}$ with $\sigma=(0.12,0.15,0.20,0.13)$, calibrated to the dispersion of the unit-level CCE-MG and CS-DL estimates; S1C: as S1H but the slope deviations are correlated ($\rho=0.7$) with the scale of each regressor and with the timing of adoption; S1F: the global-trend loading of $y$ is correlated with the timing of adoption; S1M: classical measurement error (s.d.\ 0.05) in the observed adoption share; S4: all three together.\end{minipage}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications per design (common random numbers across designs). Slope on the digital-adoption regressor (true value 0.30 except in S3). Bias = mean estimate minus the true value; RMSE around the true value; Cov.\% = coverage of the nominal 95\% interval built with the estimator's own standard error. Statistics use the replications in which the estimator returned finite estimates (Table~\ref{Stab:mcsuccess}). S1F: the loading of $y$ on the global trend is tied to the timing of adoption (cointegration only conditional on the factor); S1M: i.i.d.\ error with s.d.\ 0.01 in the observed share; S1P: AR(0.9) error with s.d.\ 0.05 (the error process that best matches the moments of the data, Table~\ref{tab:calib}); S1R: adoption responds to the lagged income disturbance ($\kappa_R=0.5$). Measurement-error designs are moment-matched (Section~\ref{sec:calibration}).\end{minipage}

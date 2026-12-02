@@ -1,0 +1,21 @@
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}\toprule
+Error process & Distance & CCE--MG & CCE--P & CS--DL & TWFE & DOLS pooled & PMG & Ratio & Order \% \\
+\midrule
+Calibrated, no error (S1) & -- & +0.109 & +0.082 & +0.084 & +0.022 & +0.008 & -0.001 & 1.26 & 6 \\
+Original submission, no error & -- & +0.108 & +0.076 & +0.078 & +0.039 & +0.015 & +0.002 & 1.20 & 3 \\
+Original submission, i.i.d.\ 0.05 & -- & -0.169 & -0.139 & -0.146 & -0.071 & -0.010 & -0.067 & 0.58 & 70 \\
+\midrule
+i.i.d., 0.01 & 0.27 & +0.011 & +0.017 & +0.015 & +0.008 & +0.009 & -0.013 & 1.01 & 16 \\
+i.i.d., 0.02 & 0.64 & -0.216 & -0.169 & -0.181 & -0.047 & -0.010 & -0.052 & 0.34 & 61 \\
+i.i.d., 0.03 & 1.10 & -0.260 & -0.230 & -0.235 & -0.094 & -0.032 & -0.089 & 0.19 & 74 \\
+i.i.d., 0.05 & 2.32 & -0.282 & -0.269 & -0.268 & -0.168 & -0.077 & -0.156 & 0.15 & 76 \\
+AR(0.5), 0.02 & 0.29 & -0.145 & -0.110 & -0.130 & -0.035 & -0.018 & -0.053 & 0.60 & 43 \\
+AR(0.9), 0.02 & 0.12 & +0.058 & +0.041 & +0.042 & +0.002 & -0.009 & -0.023 & 1.17 & 8 \\
+AR(0.9), 0.03 & 0.11 & -0.034 & -0.033 & -0.035 & -0.032 & -0.035 & -0.053 & 0.99 & 18 \\
+AR(0.9), 0.05 & 0.10 & -0.237 & -0.197 & -0.217 & -0.115 & -0.101 & -0.130 & 0.36 & 47 \\
+Interpolated, 0.02 & 0.09 & +0.059 & +0.030 & +0.037 & -0.001 & -0.016 & -0.027 & 1.19 & 8 \\
+Interpolated, 0.05 & 0.44 & -0.099 & -0.123 & -0.120 & -0.091 & -0.097 & -0.118 & 0.98 & 22 \\
+\bottomrule\end{tabular}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 1,000 replications per design (S1: 2,000); endogenous regressors as in S1. Error process: s.d.\ of the error in the observed adoption share and its persistence; ``interpolated'': independent errors in survey years every four years, linearly interpolated in between. Distance: moment distance of the observed share from the data (Table~\ref{tab:calib}); the moments of the true share are re-matched for each error process. Ratio: median of the CCE-MG/TWFE ratio of the estimates (observed in the data: 0.24). Order: \% of replications in which the three CCE-type estimates are all below TWFE, pooled DOLS and PMG, as in the data.\end{minipage}

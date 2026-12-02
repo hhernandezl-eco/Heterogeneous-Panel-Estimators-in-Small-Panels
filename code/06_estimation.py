@@ -109,7 +109,8 @@ est = {}
 est["FMOLS-GM"] = E.fmols_gm(Y, X, M=2)
 est["DOLS pooled"] = E.dols_pooled(Y, X, 1, 1)
 est["DOLS-GM"] = E.dols_gm(Y, X, 0, 0)
-est["PMG"] = E.pmg(Yd, Xd)
+N_RANDOM = 100                                  # random starting values in addition to the six standard ones
+est["PMG"] = E.pmg(Yd, Xd, n_random=N_RANDOM)
 est["MG"] = E.mg_ecm(Yd, Xd)
 est["CCE-MG"] = E.cce_mg(Y, X)
 est["CCE-P"] = E.cce_pooled(Y, X)
@@ -135,13 +136,18 @@ rows.append(["Common factors"] + ["Year means", "Year means", "Year means", "Yea
 rows.append(["Speed of adjustment $\\bar\\phi$"] + ["--", "--", "--",
             f"{est['PMG']['phi']:.3f} ({est['PMG']['phi_se']:.3f})", f"{est['MG']['phi']:.3f} ({est['MG']['phi_se']:.3f})", "--", "--", "--"])
 rows.append(["Wild-cluster bootstrap $p$, Internet"] + ["--", f"{fp(wcb_dols[0])}"] + ["--"] * (len(order) - 2))
-rows.append(["Observations"] + [str(N * T)] * len(order))
+eff = {"FMOLS-GM": N * (T - 1), "DOLS pooled": N * (T - 3), "DOLS-GM": N * (T - 1), "PMG": N * (T - 1), "MG": N * (T - 1),
+       "CCE-MG": N * T, "CCE-P": N * T, "CS-DL": N * (T - 1)}
+rows.append(["Observations available"] + [str(N * T)] * len(order))
+rows.append(["Effective observations"] + [str(eff[c]) for c in order])
+set_macros({"effDolsPooled": eff["DOLS pooled"], "effDiff": N * (T - 1), "nObs": N * T})
 note = ("Dependent variable: ln GDP per capita; $N=" + str(N) + "$ countries, $T=" + str(T) + "$ years. FMOLS: group-mean fully modified OLS (Pedroni 2000), Bartlett bandwidth 2. "
-        "DOLS pooled: Kao--Chiang with one lead and one lag of the differenced regressors, country-clustered s.e. DOLS-GM (0,0): group-mean DOLS with contemporaneous differences only (no leads or lags; see Table~\\ref{tab:specs} for the versions with leads and lags). "
+        "DOLS pooled: Kao--Chiang with one lead and one lag of the differenced regressors, country-clustered s.e. DOLS-GM (0,0): group-mean DOLS with contemporaneous differences only (no leads or lags; see Table~\\ref{Stab:specs} for the versions with leads and lags). "
         "For pooled DOLS the last-but-one row gives the wild-cluster bootstrap $p$-value (Webb weights, 999 draws) of the Internet slope. "
         "PMG/MG: ARDL(1,1,1,1,1) in error-correction form (long-run coefficients $\\theta$; PMG imposes common $\\theta$, MG averages country estimates); the PMG standard errors "
-        "come from the concentrated likelihood. CCE-MG/CCE-P: common correlated effects (Pesaran 2006) in levels; CS-DL: cross-sectionally augmented distributed lag "
+        "come from the concentrated likelihood at the highest maximum found from " + str(6 + N_RANDOM) + " starting values (Table~\\ref{tab:pmgmodes}). CCE-MG/CCE-P: common correlated effects (Pesaran 2006) in levels; CS-DL: cross-sectionally augmented distributed lag "
         "(Chudik et al.\\ 2016). Group-mean s.e.\\ are nonparametric. Estimators marked ``Year means'' use data net of cross-sectional means. "
+        "Effective observations: country-years used after first differences, leads and lags (pooled DOLS uses one lead and one lag, so three years per country are lost). "
         f"Hausman MG vs.\\ PMG: joint $\\chi^2({K})={h_all['h']:.1f}$ ($p={h_all['p']:.3f}$). *, **, *** denote significance at 10\\%, 5\\%, 1\\%.")
 (TAB / "tab_longrun.tex").write_text(tabular(rows, "l" + "c" * len(order),
     header=[[""] + [f"({i+1})" for i in range(len(order))], [""] + [("DOLS--GM (0,0)" if c == "DOLS-GM" else c.replace("-", "--")) for c in order]],
@@ -176,6 +182,7 @@ set_macros({"nPhiNeg": int((phi < 0).sum())})
 
 # ---- Figure: forest plot of the Internet coefficient ----
 fd = inet_df.copy()
+fd["b"], fd["se"] = 10 * fd["b"], 10 * fd["se"]                   # association of a ten-percentage-point rise, in per cent (0.1 x 100)
 fd["lo"], fd["hi"] = fd.b - 1.96 * fd.se, fd.b + 1.96 * fd.se
 fig, ax = plt.subplots(figsize=(6.2, 4.3))
 yy = np.arange(len(fd))[::-1]
@@ -185,7 +192,7 @@ for y_, (_, r), c in zip(yy, fd.iterrows(), colors):
     ax.plot(r.b, y_, "o", color=c, ms=4.5)
 ax.axvline(0, color=ps.DARK, lw=0.8)
 ax.set_yticks(yy); ax.set_yticklabels([("DOLS-GM (0,0)" if e_ == "DOLS-GM" else e_) for e_ in fd.estimator])
-ax.set_xlabel("Effect on ln GDP per capita of moving Internet use from 0% to 100% (95% CI)")
+ax.set_xlabel("Association of a 10-percentage-point rise in Internet use with GDP per capita\n(per cent; point estimate and 95% interval)")
 ax.plot([], [], "o-", color=ps.GREY, label="Static benchmarks (not CSD-robust)")
 ax.plot([], [], "o-", color=ps.BLUE, label="Long-run / dynamic estimators")
 ax.legend(loc="lower right")
@@ -316,6 +323,9 @@ def iv_lp(data, y, x, z, ctrl):
     return beta, np.sqrt(V), pi ** 2 / Vpi
 
 
+# common sample: the country-years for which the longest horizon (h = H_MAX) and all controls are observed
+lp["y_H"] = lp.groupby("iso3")["ln_gdppc"].shift(-H_MAX) - lp.groupby("iso3")["ln_gdppc"].shift(1)
+common = lp.dropna(subset=["y_H", "d_inet_s"] + ctrl).index
 irf = []
 for h in range(0, H_MAX + 1):
     lp["y_h"] = lp.groupby("iso3")["ln_gdppc"].shift(-h) - lp.groupby("iso3")["ln_gdppc"].shift(1)
@@ -325,18 +335,24 @@ for h in range(0, H_MAX + 1):
     mult, mult_se, fsF = iv_lp(lp, "y_h", "x_h", "d_inet_s", ctrl)
     yh_, Dh_, gh_ = design_cl(lp, "y_h", ["d_inet_s"] + ctrl)
     pw_, t_rf, pt_ = E.wild_cluster_p(yh_, Dh_, gh_, 1, B=B_WCB, seed=30 + h)
-    irf.append({"h": h, "b": m.params["d_inet_s"], "se": m.bse["d_inet_s"], "n": int(m.nobs),
+    mult_c, mult_c_se, _ = iv_lp(lp.loc[common], "y_h", "x_h", "d_inet_s", ctrl)
+    m_c, d_c = fe_cluster(lp.loc[common], "y_h", ["d_inet_s"] + ctrl)
+    irf.append({"h": h, "b": m.params["d_inet_s"], "se": m.bse["d_inet_s"], "n": int(m.nobs), "y0": int(d.year.min()), "y1": int(d.year.max()),
+                "n_c": int(m_c.nobs), "b_c": m_c.params["d_inet_s"], "se_c": m_c.bse["d_inet_s"], "mult_c": mult_c, "mult_c_se": mult_c_se,
                 "bx": mx.params["d_inet_s"], "sex": mx.bse["d_inet_s"], "mult": mult, "mult_se": mult_se, "fsF": fsF, "p_wcb": pw_, "p_tg": pt_})
 irf = pd.DataFrame(irf)
 irf.to_csv(TAB / "irf_lp.csv", index=False)
 TC = float(stats.t.ppf(0.975, 16))                 # t(G-1) critical value, G = 17 clusters
-lp_rows = [[str(int(r_.h)), f"{r_.b:.3f} ({r_.se:.3f})", f"{r_.bx:.3f} ({r_.sex:.3f})", f"{r_.mult:.3f} ({r_.mult_se:.3f})", f"{fp(r_.p_tg)}", f"{fp(r_.p_wcb)}"]
-           for r_ in irf.itertuples()]
-lp_note = ("Local projections with country and year effects and the controls of equation~\\eqref{eq:lp}; standard errors clustered by country. "
+lp_rows = [[str(int(r_.h)), f"{r_.n} ({r_.y0}--{r_.y1})", f"{r_.b:.3f} ({r_.se:.3f})", f"{r_.bx:.3f} ({r_.sex:.3f})", f"{r_.mult:.3f} ({r_.mult_se:.3f})",
+            f"{r_.mult_c:.3f} ({r_.mult_c_se:.3f})", f"{fp(r_.p_tg)}", f"{fp(r_.p_wcb)}"] for r_ in irf.itertuples()]
+lp_note = ("Dynamic associations from local projections with country and year effects and the controls of equation~\\eqref{eq:lp}; standard errors clustered by country. "
+           "Obs.: country-years used at each horizon (first and last year $t$ of the sample), which shrink with $h$ because $\\ln y_{i,t+h}$ must be observed; "
+           f"the common-sample column re-estimates the multiplier on the {len(common)} country-years for which all horizons are available. "
            "Multiplier = cumulative response of ln GDPpc per unit of cumulative response of the Internet share, estimated by LP-IV with the impact change in adoption as the instrument "
            "(joint standard error). The last two columns give $p$-values of H$_0$: multiplier $=0$ (equivalently, no response of GDPpc to the impact change) from a $t(G-1)$ distribution "
            f"and from a wild-cluster restricted bootstrap-$t$ with Webb weights ({B_WCB} draws). Confidence bands in the figure use $t_{{16}}$ critical values ({TC:.2f}).")
-(TAB / "tab_lp.tex").write_text(tabular(lp_rows, "lccccc", header=[["$h$", "$\\ln$ GDPpc response", "Internet response", "Multiplier (LP-IV)", "$t(G-1)$ $p$", "WCB $p$"]], note=lp_note, resize=True), encoding="utf-8")
+(TAB / "tab_lp.tex").write_text(tabular(lp_rows, "lccccccc", header=[["$h$", "Obs. (years)", "$\\ln$ GDPpc response", "Internet response", "Multiplier (LP-IV)",
+                                                                       "Multiplier, common sample", "$t(G-1)$ $p$", "WCB $p$"]], note=lp_note, resize=True), encoding="utf-8")
 print(irf.round(3).to_string())
 fig, axs = plt.subplots(1, 3, figsize=(7.6, 3.0))
 ax = axs[0]
@@ -369,18 +385,97 @@ set_macros({"irfFour": f"{at(4, 'b'):.3f}", "irfFourSe": f"{at(4, 'se'):.3f}", "
             "irfMultFour": f"{at(4, 'mult'):.2f}", "irfMultFourSe": f"{at(4, 'mult_se'):.2f}",
             "irfMultSix": f"{at(6, 'mult'):.2f}", "irfMultSixSe": f"{at(6, 'mult_se'):.2f}",
             "lpWcbTwo": f"{at(2, 'p_wcb'):.2f}", "lpWcbFour": f"{at(4, 'p_wcb'):.2f}", "lpWcbSix": f"{at(6, 'p_wcb'):.2f}",
-            "lpTgFour": f"{at(4, 'p_tg'):.3f}", "tCritG": f"{TC:.2f}", "irfMultTwo": f"{at(2, 'mult'):.2f}", "irfMultTwoSe": f"{at(2, 'mult_se'):.2f}"})
+            "lpTgFour": f"{at(4, 'p_tg'):.3f}", "lpNcommon": len(common), "lpMultFourC": f"{at(4, 'mult_c'):.2f}", "lpMultFourCSe": f"{at(4, 'mult_c_se'):.2f}",
+            "lpMultSixC": f"{at(6, 'mult_c'):.2f}", "lpMultTwoC": f"{at(2, 'mult_c'):.2f}", "lpNzero": int(at(0, 'n')), "lpNsix": int(at(6, 'n')), "tCritG": f"{TC:.2f}", "irfMultTwo": f"{at(2, 'mult'):.2f}", "irfMultTwoSe": f"{at(2, 'mult_se'):.2f}"})
 
 # =============================== Multiple optima of the PMG likelihood ===============================
+pm = est["PMG"]
 rows = []
-for mi, (f_, x_) in enumerate(est["PMG"]["modes"]):
-    rows.append([("Global maximum" if mi == 0 else f"Local optimum {mi}"), f"{-f_:.1f}"] + [f"{v:.3f}" for v in x_])
-note = ("Distinct optima of the concentrated PMG log-likelihood found from six starting values (median and mean of the unit MG estimates, zero, static pooled OLS and random perturbations), "
-        "ranked by the value of the log-likelihood (data net of year means). The global maximum is the PMG estimate reported in Table~\\ref{tab:longrun}; "
-        "a single run of a standard routine started from the median of the unit MG estimates ends at the first local optimum.")
-(TAB / "tab_pmg_modes.tex").write_text(tabular(rows, "lrrrrr", header=[["", "Log-lik.", "ln GFCF", "ln schooling", "Internet", "ln trade"]], note=note), encoding="utf-8")
-set_macros({"pmgModes": est["PMG"]["n_modes"], "pmgLocalInet": f"{est['PMG']['modes'][1][1][J_INET]:.3f}" if est["PMG"]["n_modes"] > 1 else "NA",
-            "pmgGlobalHc": f"{est['PMG']['b'][1]:.2f}", "pmgGlobalGfcf": f"{est['PMG']['b'][0]:.2f}"})
+for mi, m_ in enumerate(pm["modes_info"]):
+    lr = 2 * (m_["negll"] - pm["negll"])
+    rows.append([("Highest maximum found" if mi == 0 else f"Local maximum {mi}"), f"{-m_['negll']:.1f}", f"{lr:.1f}"] + [f"{v:.3f}" for v in m_["theta"]] +
+                [f"{m_['grad']:.0e}".replace("e-0", "e-"), f"{m_['hess_min_eig']:.1f}", f"{m_['n_phi_neg']}"])
+dg = pm["diag"]
+note = (f"Distinct maxima of the concentrated PMG log-likelihood (data net of year means) found from {dg['n_start']} starting values: the median and mean of the unit MG estimates, zero, "
+        f"static pooled OLS, two perturbations of the median and {N_RANDOM} random draws. {dg['n_conv']} of the {dg['n_start']} runs end at a point that satisfies the first-order "
+        "(largest absolute gradient below $10^{-3}$) and second-order (positive-definite Hessian of the negative log-likelihood) conditions; every maximum listed satisfies both. "
+        "LR: twice the log-likelihood distance from the highest maximum. $|\\nabla|$: largest absolute element of the numerical gradient; $\\lambda_{\\min}$: smallest eigenvalue of the "
+        "numerical Hessian of the negative log-likelihood; $\\#\\phi_i<0$: countries whose adjustment coefficient has the expected sign at that maximum. "
+        "We call the first row the highest maximum found: with a multimodal likelihood no finite search guarantees the global maximum.")
+(TAB / "tab_pmg_modes.tex").write_text(tabular(rows, "lrrrrrrrrr", header=[["", "Log-lik.", "LR", "ln GFCF", "ln school.", "Internet", "ln trade", "$|\\nabla|$", "$\\lambda_{\\min}$", "$\\#\\phi_i<0$"]],
+                                               note=note, resize=True), encoding="utf-8")
+mg_units = E.mg_ecm(Yd, Xd)["units"]
+pm_med = E.pmg(Yd, Xd, theta0=np.clip(np.median(mg_units, axis=0), -3, 3))
+lr_alt = 2 * (pm["modes_info"][1]["negll"] - pm["negll"]) if pm["n_modes"] > 1 else float("nan")
+set_macros({"pmgModes": pm["n_modes"], "pmgLocalInet": f"{pm_med['b'][J_INET]:.3f}",
+            "pmgGlobalHc": f"{pm['b'][1]:.2f}", "pmgGlobalGfcf": f"{pm['b'][0]:.2f}", "pmgStarts": dg["n_start"], "pmgConv": dg["n_conv"],
+            "pmgLrSecond": f"{lr_alt:.1f}", "pmgSecondInet": f"{pm['modes_info'][1]['theta'][J_INET]:.3f}" if pm["n_modes"] > 1 else "NA",
+            "pmgModeMinInet": f"{min(m_['theta'][J_INET] for m_ in pm['modes_info']):.2f}", "pmgModeMaxInet": f"{max(m_['theta'][J_INET] for m_ in pm['modes_info']):.2f}"})
+
+# =============================== Additional estimators and PMG variants (supplementary table) ===============================
+extra_rows, extra_rec = [], []
+def add_extra(label, r, note_=""):
+    a_, s_ = cell(r["b"][J_INET], r["se"][J_INET])
+    extra_rows.append([label, a_ + " " + s_, note_])
+    extra_rec.append({"estimator": label, "b": float(r["b"][J_INET]), "se": float(r["se"][J_INET])})
+pm_adm = E.pmg(Yd, Xd, n_random=N_RANDOM, admissible=True)
+add_extra("PMG, highest maximum found (baseline)", pm, f"{int((pm['phi_units'] < 0).sum())} of {N} with $\\hat\\phi_i<0$")
+add_extra("PMG, admissible adjustment imposed ($\\phi_i\\le0$)", pm_adm, f"{pm_adm['diag']['n_phi_pos']} countries at $\\phi_i=0$; {pm_adm['n_modes']} maxima")
+keep = np.where(pm["phi_units"] < 0)[0]
+pm_sub = E.pmg(Yd[keep], Xd[keep], n_random=N_RANDOM)
+add_extra(f"PMG, the {len(keep)} countries with $\\hat\\phi_i<0$", pm_sub, f"{pm_sub['n_modes']} maxima")
+ife_ = E.ife(Y, X, 2); cup_ = E.cupfm(Y, X, 2)
+add_extra("Interactive fixed effects (Bai 2009), 2 factors", ife_, "cluster-robust s.e.")
+add_extra("CupFM-type (Bai, Kao and Ng 2009), 2 factors", cup_, "cluster-robust s.e.")
+hpj_mg, hpj_p = E.cce_mg_hpj(Y, X), E.cce_p_hpj(Y, X)
+add_extra("CCE-MG, half-panel jackknife bias correction", hpj_mg, f"{hpj_mg['df']} d.f.\\ per half-panel unit regression")
+add_extra("CCE-P, half-panel jackknife bias correction", hpj_p, "")
+note = ("Slope on the Internet-use share (standard error). PMG variants: the admissible version re-fits a country with a positive adjustment coefficient under the constraint "
+        "$\\phi_i=0$ (so it carries no information on $\\theta$); the subsample version drops the countries with $\\hat\\phi_i\\ge0$. Interactive fixed effects and CupFM-type: "
+        "country effects and two common factors estimated by principal components; our CupFM-type implementation corrects the endogeneity and serial-correlation terms but not the "
+        "estimation of the loadings. Half-panel jackknife: $2\\hat\\theta-(\\hat\\theta_a+\\hat\\theta_b)/2$ with the two halves of the sample. *, **, *** denote significance at 10\\%, 5\\%, 1\\%.")
+(TAB / "tab_longrun_extra.tex").write_text(tabular(extra_rows, "lcl", header=[["Estimator", "Internet slope", "Remark"]], note=note, resize=True), encoding="utf-8")
+pd.DataFrame(extra_rec).to_csv(TAB / "estimates_inet_extra.csv", index=False)
+set_macros({"pmgAdmInet": f"{pm_adm['b'][J_INET]:.3f}", "pmgAdmInetSe": f"{pm_adm['se'][J_INET]:.3f}", "pmgSubInet": f"{pm_sub['b'][J_INET]:.3f}",
+            "pmgSubInetSe": f"{pm_sub['se'][J_INET]:.3f}", "pmgSubN": len(keep), "ifeInet": f"{ife_['b'][J_INET]:.3f}", "ifeInetSe": f"{ife_['se'][J_INET]:.3f}",
+            "cupfmInet": f"{cup_['b'][J_INET]:.3f}", "cupfmInetSe": f"{cup_['se'][J_INET]:.3f}", "hpjCceInet": f"{hpj_mg['b'][J_INET]:.3f}",
+            "hpjCceInetSe": f"{hpj_mg['se'][J_INET]:.3f}", "hpjCcepInet": f"{hpj_p['b'][J_INET]:.3f}", "hpjCcepInetSe": f"{hpj_p['se'][J_INET]:.3f}"})
+print("extra estimators:", pd.DataFrame(extra_rec).round(3).to_string())
+
+# =============================== PMG likelihood profile in the Internet coefficient ===============================
+grid = np.round(np.arange(-1.6, 2.21, 0.05), 3)
+prof = E.pmg_profile(Yd, Xd, J_INET, grid, n_random=10)
+ll = np.array([r_["loglik"] for r_ in prof])
+llmax = max(ll.max(), -pm["negll"])
+inside = grid[2 * (llmax - ll) <= 3.841]
+phis = np.array([r_["phi"] for r_ in prof])
+pd.DataFrame({"theta_inet": grid, "loglik": ll, "lr": 2 * (llmax - ll), "n_phi_neg": (phis < 0).sum(1), "phi_mean": phis.mean(1)}).to_csv(TAB / "pmg_profile.csv", index=False)
+# connected pieces of the LR confidence set
+pieces, start_ = [], None
+for k_, v_ in enumerate(grid):
+    if v_ in inside and start_ is None:
+        start_ = v_
+    if start_ is not None and (k_ == len(grid) - 1 or grid[k_ + 1] not in inside):
+        pieces.append((start_, v_)); start_ = None
+lr_set = " $\\cup$ ".join(f"[{a_:.2f}, {b_:.2f}]" for a_, b_ in pieces)
+wald = (pm["b"][J_INET] - 1.96 * pm["se"][J_INET], pm["b"][J_INET] + 1.96 * pm["se"][J_INET])
+set_macros({"pmgLrSet": lr_set, "pmgWaldLo": f"{wald[0]:.2f}", "pmgWaldHi": f"{wald[1]:.2f}", "pmgLrPieces": len(pieces),
+            "pmgProfileFlatLr": f"{2 * (llmax - ll).max():.1f}"})
+fig, axs = plt.subplots(1, 2, figsize=(7.6, 3.1))
+ax = axs[0]
+ax.plot(grid, 2 * (llmax - ll), color=ps.BLUE, lw=1.4)
+ax.axhline(3.841, color=ps.RED, lw=0.9, ls="--", label="$\\chi^2_1$ 95% critical value")
+ax.axvspan(*wald, color=ps.ORANGE, alpha=0.15, label="Wald 95% interval")
+ax.set_ylim(0, 25); ax.set_xlabel("Internet coefficient $\\theta_d$ (other coefficients re-maximised)"); ax.set_ylabel("LR statistic")
+ax.set_title("(a) Profile likelihood-ratio statistic", fontsize=8.5); ax.legend(fontsize=6.5)
+ax = axs[1]
+im = ax.imshow(phis.T, aspect="auto", cmap="RdBu_r", vmin=-0.8, vmax=0.8, extent=[grid[0], grid[-1], N - 0.5, -0.5])
+ax.set_yticks(range(N)); ax.set_yticklabels(ids, fontsize=6)
+ax.set_xlabel("Internet coefficient $\\theta_d$"); ax.set_title("(b) Country adjustment speeds $\\hat\\phi_i$ along the profile", fontsize=8.5)
+fig.colorbar(im, ax=ax, fraction=0.04)
+fig.tight_layout()
+ps.save(fig, FIG / "fig_pmg_profile.pdf")
+print("PMG profile LR set:", lr_set, "Wald:", wald)
 
 # =============================== Specification sensitivity of the dynamic augmentations ===============================
 def dols_df(lead, lag):

@@ -1,16 +1,21 @@
-\begin{tabular}{p{5.4cm}rrrrrrr}\toprule
-Scenario & Median range & P(range) & Mixed & Sign & Order & Full & Best-of-9 \\
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{p{4.6cm}rrrrrrrrr}\toprule
+Design & Median range & P(range) & Mixed & Sign & Order & Full & Search (9) & Search (8) & Search (7) \\
 \midrule
-S1N: cointegrated, exogenous regressors & 0.15 & 1 & 33 & 2 & 18 & 0.0 & 100 \\
-S1: cointegrated, endogenous regressors & 0.19 & 1 & 23 & 1 & 3 & 0.0 & 100 \\
-S1U: as S1, unbounded regressor & 0.17 & 1 & 7 & 1 & 1 & 0.1 & 100 \\
-S2: as S1, persistent errors & 0.30 & 15 & 51 & 10 & 6 & 0.8 & 100 \\
-S1H: as S1, heterogeneous slopes & 0.41 & 29 & 84 & 27 & 7 & 1.1 & 100 \\
-S2H: as S2, heterogeneous slopes & 0.58 & 54 & 86 & 35 & 11 & 3.6 & 100 \\
-S1C: slopes correlated with the regressors & 0.38 & 25 & 74 & 20 & 11 & 1.8 & 100 \\
-S1F: as S1, factor loadings tied to adoption & 0.35 & 19 & 65 & 15 & 16 & 2.6 & 100 \\
-S1M: as S1, measurement error in adoption & 0.19 & 1 & 56 & 5 & 70 & 0.4 & 100 \\
-S4: S1H + S1F + S1M & 0.46 & 38 & 93 & 41 & 37 & 10.8 & 99 \\
-S3: no cointegration & 0.56 & 52 & 35 & 86 & 19 & 1.6 & 36 \\
+S1N: exogenous regressors & 0.24 & 3 & 72 & 9 & 20 & 0.1 & 100 & 100 & 100 \\
+S1: endogenous regressors & 0.28 & 5 & 63 & 6 & 6 & 0.0 & 100 & 100 & 100 \\
+S1U: unbounded I(1) adoption & 0.16 & 1 & 7 & 0 & 0 & 0.0 & 100 & 100 & 100 \\
+S1L: bounded adoption, stochastic index & 0.20 & 1 & 24 & 1 & 2 & 0.1 & 100 & 100 & 100 \\
+S2: persistent errors & 0.45 & 36 & 81 & 23 & 8 & 1.6 & 100 & 100 & 100 \\
+S3: no cointegration & 0.87 & 78 & 38 & 86 & 22 & 2.9 & 38 & 17 & 16 \\
+S1H: heterogeneous slopes & 0.55 & 51 & 92 & 40 & 12 & 4.3 & 98 & 97 & 97 \\
+S2H: heterogeneous slopes, persistent errors & 0.78 & 74 & 92 & 49 & 14 & 8.0 & 98 & 97 & 97 \\
+S1C: slopes correlated with regressors & 0.53 & 49 & 83 & 22 & 32 & 14.3 & 100 & 99 & 99 \\
+S1F: loadings tied to adoption & 0.75 & 74 & 70 & 12 & 62 & 44.1 & 100 & 100 & 100 \\
+S1M: i.i.d. measurement error & 0.26 & 5 & 74 & 10 & 16 & 0.3 & 100 & 100 & 100 \\
+S1P: persistent measurement error & 0.28 & 5 & 88 & 55 & 46 & 0.1 & 92 & 90 & 90 \\
+S1R: reverse causality & 0.41 & 29 & 82 & 29 & 4 & 0.1 & 100 & 100 & 100 \\
+S4: S1H + S1F + S1P & 0.97 & 88 & 86 & 67 & 60 & 20.3 & 88 & 84 & 83 \\
 \bottomrule\end{tabular}
-\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications. All entries except the first are percentages of replications. Range = maximum minus minimum of the digital slope across the eight long-run estimators of the empirical table; the empirical range is 0.54. P(range) = share with a range at least as large as the empirical one. Mixed = at least one estimator is significantly positive (5\%) and at least one is not. Sign = estimates of both signs. Order = the empirical ordering holds, i.e.\ the three CCE-type estimates (CCE--MG, CCE--P, CS--DL) are all below the three pooled or error-correction estimates (TWFE, pooled DOLS, PMG). Full = range at least as large as the empirical one, all estimates positive and the empirical ordering together. Best-of-9 = at least one of the nine estimators (including TWFE) is significantly positive, i.e.\ the success rate of an analyst who reports the most favourable estimator (the nominal rate for a single estimator in S3 is 5\%).\end{minipage}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications. Entries except the first are percentages of replications. Range = maximum minus minimum of the adoption slope across the eight long-run estimators of Table~\ref{tab:longrun} (empirical range 0.54); P(range) = range at least as large as in the data. Mixed = at least one of the eight is significantly positive and at least one is not; Sign = estimates of both signs; Order = the three CCE-type estimates below TWFE, pooled DOLS and PMG; Full = range, all eight positive and the ordering together. Search: at least one estimator in the set is significantly positive ($t>1.96$: a two-sided 5\% test that rejects with a positive estimate, i.e.\ the upper tail of a one-sided 2.5\% test), over all nine estimators (9), without PMG (8), and without PMG and MG (7).\end{minipage}

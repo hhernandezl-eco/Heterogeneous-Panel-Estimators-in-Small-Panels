@@ -1,0 +1,18 @@
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrrrrrrrr}\toprule
+ & \multicolumn{6}{c}{S1H: heterogeneous slopes} & \multicolumn{6}{c}{S1C: slopes correlated with regressors} & \multicolumn{6}{c}{S4: S1H + S1F + S1P} \\
+ & \multicolumn{2}{c}{$\theta$} & \multicolumn{2}{c}{$\bar\theta_N$} & \multicolumn{2}{c}{$\theta_P$} & \multicolumn{2}{c}{$\theta$} & \multicolumn{2}{c}{$\bar\theta_N$} & \multicolumn{2}{c}{$\theta_P$} & \multicolumn{2}{c}{$\theta$} & \multicolumn{2}{c}{$\bar\theta_N$} & \multicolumn{2}{c}{$\theta_P$} \\
+Estimator & Bias & Cov. & Bias & Cov. & Bias & Cov. & Bias & Cov. & Bias & Cov. & Bias & Cov. & Bias & Cov. & Bias & Cov. & Bias & Cov. \\
+\midrule
+TWFE & +0.021 & 88 & +0.021 & 89 & +0.022 & 100 & +0.259 & 66 & +0.258 & 66 & +0.022 & 100 & +0.441 & 58 & +0.440 & 59 & +0.442 & 58 \\
+FMOLS--GM & +0.063 & 92 & +0.063 & 93 & +0.064 & 81 & +0.130 & 83 & +0.129 & 84 & -0.106 & 79 & -0.035 & 91 & -0.035 & 91 & -0.033 & 72 \\
+DOLS pooled & +0.006 & 86 & +0.005 & 88 & +0.007 & 100 & +0.262 & 66 & +0.261 & 67 & +0.025 & 100 & +0.484 & 54 & +0.484 & 54 & +0.485 & 55 \\
+DOLS--GM (0,0) & +0.038 & 93 & +0.037 & 94 & +0.039 & 84 & +0.109 & 87 & +0.108 & 88 & -0.127 & 80 & -0.040 & 91 & -0.041 & 92 & -0.039 & 74 \\
+PMG & -0.018 & 55 & -0.018 & 55 & -0.017 & 53 & +0.114 & 53 & +0.113 & 53 & -0.123 & 53 & +0.004 & 54 & +0.004 & 53 & +0.006 & 46 \\
+MG & -0.622 & 94 & -0.622 & 95 & -0.620 & 90 & +0.156 & 92 & +0.155 & 93 & -0.080 & 85 & -0.051 & 93 & -0.051 & 93 & -0.049 & 85 \\
+CCE--MG & +0.109 & 82 & +0.109 & 84 & +0.111 & 61 & +0.112 & 79 & +0.111 & 83 & -0.124 & 63 & -0.241 & 41 & -0.241 & 40 & -0.239 & 40 \\
+CCE--P & +0.084 & 86 & +0.084 & 88 & +0.085 & 63 & +0.097 & 84 & +0.096 & 86 & -0.139 & 62 & -0.204 & 51 & -0.205 & 51 & -0.203 & 44 \\
+CS--DL & +0.081 & 90 & +0.081 & 91 & +0.083 & 73 & +0.086 & 89 & +0.085 & 90 & -0.150 & 72 & -0.223 & 68 & -0.223 & 69 & -0.222 & 55 \\
+\bottomrule\end{tabular}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications per design (common random numbers across designs). Slope on the digital-adoption regressor . Bias = mean estimate minus the true value; RMSE around the true value; Cov.\% = coverage of the nominal 95\% interval built with the estimator's own standard error. Statistics use the replications in which the estimator returned finite estimates (Table~\ref{Stab:mcsuccess}). Three benchmarks: $\theta$ = population mean of the country slopes (0.30); $\bar\theta_N$ = equal-weight mean of the 17 country slopes in each draw; $\theta_P$ = the pooled (TWFE) target, the coefficient that two-way fixed effects would estimate without sampling or measurement error, i.e.\ a weighted average of the country slopes with weights proportional to the variation of each country's regressors that is left after removing country and year means. Group-mean estimators target $\bar\theta_N$ (and $\theta$); pooled estimators target $\theta_P$, which differs from $\bar\theta_N$ when the slopes are correlated with the regressors' variation (S1C).\end{minipage}

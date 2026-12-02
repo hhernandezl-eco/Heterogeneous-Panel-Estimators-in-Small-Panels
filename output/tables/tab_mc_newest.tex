@@ -1,0 +1,18 @@
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrrrrr}\toprule
+ & \multicolumn{3}{c}{S1N} & \multicolumn{3}{c}{S1} & \multicolumn{3}{c}{S1F} & \multicolumn{3}{c}{S1P} & \multicolumn{3}{c}{S4} \\
+Estimator & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% & Bias & RMSE & Cov.\% \\
+\midrule
+IFE & -0.001 & 0.070 & 71 & +0.037 & 0.115 & 62 & +0.064 & 0.140 & 63 & -0.148 & 0.191 & 32 & -0.210 & 0.290 & 39 \\
+CupFM & -0.009 & 0.186 & 56 & +0.006 & 0.156 & 59 & +0.042 & 0.235 & 53 & -0.100 & 0.206 & 45 & -0.176 & 0.372 & 43 \\
+CCE--MG (known f) & +0.001 & 0.052 & 94 & +0.022 & 0.065 & 91 & +0.022 & 0.065 & 91 & -0.077 & 0.100 & 71 & -0.077 & 0.106 & 78 \\
+CCE--P (known f) & -0.000 & 0.040 & 95 & +0.014 & 0.049 & 94 & +0.014 & 0.049 & 94 & -0.062 & 0.080 & 77 & -0.060 & 0.097 & 85 \\
+HPJ CCE--MG & -0.011 & 0.314 & 94 & +0.056 & 0.333 & 93 & +0.041 & 0.342 & 92 & -0.186 & 0.359 & 86 & -0.202 & 0.369 & 86 \\
+HPJ CCE--P & -0.004 & 0.158 & 72 & +0.028 & 0.179 & 72 & -0.001 & 0.193 & 69 & -0.114 & 0.213 & 60 & -0.135 & 0.248 & 57 \\
+\midrule
+CCE--MG (baseline) & -0.002 & 0.112 & 92 & +0.109 & 0.162 & 80 & +0.101 & 0.159 & 82 & -0.235 & 0.261 & 42 & -0.241 & 0.267 & 41 \\
+CCE--P (baseline) & -0.003 & 0.091 & 93 & +0.082 & 0.131 & 85 & +0.068 & 0.129 & 86 & -0.194 & 0.219 & 48 & -0.204 & 0.235 & 51 \\
+TWFE (baseline) & -0.002 & 0.055 & 91 & +0.022 & 0.067 & 90 & +0.653 & 0.725 & 14 & -0.114 & 0.131 & 51 & +0.441 & 0.580 & 58 \\
+\bottomrule\end{tabular}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $N=17$, $T=24$, 2,000 replications per design (common random numbers across designs). Slope on the digital-adoption regressor (true value 0.30 except in S3). Bias = mean estimate minus the true value; RMSE around the true value; Cov.\% = coverage of the nominal 95\% interval built with the estimator's own standard error. Statistics use the replications in which the estimator returned finite estimates (Table~\ref{Stab:mcsuccess}). IFE: interactive fixed effects (Bai 2009) with two factors; CupFM: continuously-updated fully modified estimator in the spirit of Bai, Kao and Ng (2009); known f: CCE with the true factors $(g_t,f_t)$ in place of the cross-sectional averages (infeasible); HPJ: half-panel jackknife bias correction.\end{minipage}

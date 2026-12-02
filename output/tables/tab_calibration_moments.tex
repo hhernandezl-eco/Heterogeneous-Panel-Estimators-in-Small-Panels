@@ -1,0 +1,23 @@
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{lrrrrrr}\toprule
+Design & sd$_{tw}$ & sd$_{cce}$ & sd$_\Delta$ & ac$_\Delta$ & LP$_4$ & Distance \\
+\midrule
+Data & 0.054 & 0.022 & 0.023 & 0.114 & 1.060 & -- \\
+\midrule
+Original submission, S1 (legacy adoption) & 0.071 & 0.038 & 0.035 & 0.016 & 1.237 & 0.95 \\
+Original submission, S1M ($\sigma_m=0.05$, i.i.d.) & 0.085 & 0.057 & 0.077 & -0.376 & 0.654 & 2.92 \\
+Revised baseline (calibrated adoption), no error & 0.053 & 0.023 & 0.022 & 0.037 & 1.080 & 0.10 \\
+\midrule
+Calibrated, error i.i.d. 0.01 (matched) & 0.052 & 0.023 & 0.024 & -0.114 & 0.939 & 0.26 \\
+Calibrated, error i.i.d. 0.02 (matched) & 0.048 & 0.023 & 0.029 & -0.365 & 0.714 & 0.64 \\
+Calibrated, error i.i.d. 0.03 (matched) & 0.052 & 0.029 & 0.042 & -0.430 & 0.598 & 1.11 \\
+Calibrated, error i.i.d. 0.05 (matched) & 0.065 & 0.045 & 0.069 & -0.461 & 0.534 & 2.34 \\
+Calibrated, error AR(0.9) 0.03 (matched) & 0.053 & 0.023 & 0.022 & 0.045 & 1.098 & 0.11 \\
+Calibrated, error AR(0.5) 0.02 (matched) & 0.050 & 0.022 & 0.024 & -0.089 & 0.887 & 0.27 \\
+Calibrated, error AR(0.9) 0.02 (matched) & 0.055 & 0.024 & 0.023 & 0.025 & 1.036 & 0.11 \\
+Calibrated, error AR(0.9) 0.05 (matched) & 0.055 & 0.024 & 0.023 & 0.036 & 1.064 & 0.11 \\
+Calibrated, error interp. 0.02 (matched) & 0.055 & 0.024 & 0.023 & 0.090 & 1.099 & 0.10 \\
+Calibrated, error interp. 0.05 (matched) & 0.062 & 0.030 & 0.026 & 0.305 & 1.227 & 0.47 \\
+\bottomrule\end{tabular}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize Moments of the adoption share. sd$_{tw}$: standard deviation after removing country and year means; sd$_{cce}$: standard deviation left after the CCE projection of each country series on $(1,\bar y_t,\bar{\mathbf x}_t)$; sd$_{\Delta}$ and ac$_{\Delta}$: standard deviation and first-order autocorrelation of the two-way demeaned first difference; LP$_4$: two-way fixed-effects local projection of $d_{i,t+4}-d_{i,t-1}$ on $\Delta d_{it}$ (response of the share to its own change). Simulated values are means over 500 panels with $N=17$, $T=24$. Distance: root sum of squared relative deviations from the data (absolute deviation for ac$_\Delta$). ``Matched'': the standard deviation of the deviations of the true share from its logistic path is chosen to bring the moments of the observed (error-ridden) share as close as possible to the data.\end{minipage}

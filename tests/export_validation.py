@@ -26,10 +26,11 @@ tw = E.twfe_cluster(Y, X)
 n_obs, kk = N * T, len(X_BASE) + N + T - 2
 tw_stata = dict(tw)                                           # Stata/plm 'sss' convention: (n-1)/(n-K) instead of (n-1)/(n-K-N-T+2)
 tw_stata["se"] = tw["se"] * np.sqrt((n_obs - kk) / (n_obs - len(X_BASE)))
-res = {"PMG (global ML, year means removed)": E.pmg(Yd, Xd), "MG (year means removed)": E.mg_ecm(Yd, Xd),
+res = {"PMG (global ML, year means removed)": E.pmg(Yd, Xd, n_random=100), "MG (year means removed)": E.mg_ecm(Yd, Xd),
        "CCE-MG": E.cce_mg(Y, X), "CCE-P": E.cce_pooled(Y, X), "FMOLS-GM (year means removed)": E.fmols_gm(Y, X, M=2),
        "DOLS-GM (0,0) (year means removed)": E.dols_gm(Y, X, 0, 0),
-       "DOLS pooled (1,1)": E.dols_pooled(Y, X, 1, 1), "TWFE (CR1, Stata convention)": tw_stata}
+       "DOLS pooled (1,1)": E.dols_pooled(Y, X, 1, 1), "TWFE (CR1, Stata convention)": tw_stata,
+       "CS-DL": E.csdl_mg(Y, X, 1), "IFE (2 factors)": E.ife(Y, X, 2)}
 rows = []
 for k, r in res.items():
     for j, v in enumerate(X_BASE):

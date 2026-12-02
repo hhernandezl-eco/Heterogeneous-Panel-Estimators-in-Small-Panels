@@ -21,7 +21,8 @@ for nm in ["CCE-MG", "FMOLS-GM", "PMG", "DOLS pooled"]:
     rows.append([nm, f"{est[nm]:.3f}", f"{100 * contrib.mean():.1f}", f"{100 * contrib.mean() / d_lny.mean():.0f}"])
 note = (f"Mean over the {df.iso3.nunique()} countries of the change between {YEAR0} and {YEAR1}: Internet-use share +{d_inet.mean():.2f}; ln GDP per capita "
         f"+{d_lny.mean():.2f} (about {100 * (np.exp(d_lny.mean()) - 1):.0f}\\%). The implied contribution is the estimated semi-elasticity times the observed rise in the share; "
-        "it is an accounting illustration that treats the estimates as causal, which the evidence in this paper does not establish.")
+        "these are hypothetical, mechanical calculations that multiply one selected coefficient by the observed rise in the share as if the coefficient were a causal effect, "
+        "which this paper does not establish. They illustrate how the choice of estimator changes the narrative; they are not estimates of the contribution of Internet adoption to growth.")
 (TAB / "tab_accounting.tex").write_text(tabular(rows, "lrrr", header=[["Estimator", "Semi-elasticity", "Implied rise in ln GDPpc (log pts $\\times 100$)", "Share of observed rise (\\%)"]], note=note), encoding="utf-8")
 set_macros({"unionLo": f"{union_lo:.2f}", "unionHi": f"{union_hi:.2f}", "dInet": f"{d_inet.mean():.2f}", "dInetPp": f"{100 * d_inet.mean():.0f}", "dLnY": f"{d_lny.mean():.2f}",
             "dYPct": f"{100 * (np.exp(d_lny.mean()) - 1):.0f}",
