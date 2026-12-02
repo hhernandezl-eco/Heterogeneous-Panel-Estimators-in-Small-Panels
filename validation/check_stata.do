@@ -23,7 +23,7 @@ foreach v in ln_gdppc ln_gfcf ln_hc inet_s ln_trade {
 }
 xtpmg d_ln_gdppc d_ln_gfcf d_ln_hc d_inet_s d_ln_trade, lr(l_ln_gdppc ln_gfcf_dm ln_hc_dm inet_s_dm ln_trade_dm) ec(ec) pmg replace
 * NOTE: xtpmg uses a single (Newton-Raphson) maximisation from default starting values; the Python code evaluates the likelihood from
-* several starting values and reports the global maximum.  Compare the xtpmg result with the *local optima* listed in Table 'pmgmodes'
+* several starting values and reports the highest maximum found.  Compare the xtpmg result with the *local optima* listed in Table 'pmgmodes'
 * of the paper if the point estimates differ.
 xtpmg d_ln_gdppc d_ln_gfcf d_ln_hc d_inet_s d_ln_trade, lr(l_ln_gdppc ln_gfcf_dm ln_hc_dm inet_s_dm ln_trade_dm) ec(ec) mg replace
 

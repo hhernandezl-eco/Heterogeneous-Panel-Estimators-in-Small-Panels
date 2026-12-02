@@ -58,9 +58,14 @@ med = wide.median(axis=1)
 ax.plot(wide.index, med, color=ps.BLUE, lw=2.2, label="Cross-country median")
 q1, q3 = wide.quantile(.25, axis=1), wide.quantile(.75, axis=1)
 ax.fill_between(wide.index, q1, q3, color=ps.BLUE, alpha=0.12, label="Interquartile range")
-for iso in ("CHL", "HTI", "ARG", "URY"):
-    ax.annotate(LATAM[iso], (wide.index[-1], wide[iso].iloc[-1]), xytext=(4, 0), textcoords="offset points",
-                fontsize=7, va="center", color=ps.DARK)
+lab_iso = sorted(("CHL", "HTI", "ARG", "URY"), key=lambda c: wide[c].iloc[-1])
+ylab, last = {}, -1e9
+for iso in lab_iso:                                # spread the end-of-line labels so that they do not overlap
+    y_ = max(wide[iso].iloc[-1], last + 4.5)
+    ylab[iso], last = y_, y_
+for iso in lab_iso:
+    ax.annotate(LATAM[iso], (wide.index[-1], wide[iso].iloc[-1]), xytext=(wide.index[-1] + 0.6, ylab[iso]), textcoords="data",
+                fontsize=7, va="center", color=ps.DARK, arrowprops=dict(arrowstyle="-", lw=0.4, color=ps.GREY))
 ax.set_xlim(YEAR0, YEAR1 + 3.2)
 ax.set_ylabel("Internet users (% of population)")
 ax.legend(loc="upper left")
@@ -107,6 +112,7 @@ ax.set_xlabel("Internet users, net of country and year effects (pp)")
 ax.set_ylabel("ln GDP per capita, net of effects")
 ax.set_title("(b) Two-way demeaned")
 set_macros({"twfeBivariateSlope": f"{b[0] * 10:.3f}"})
+fig.tight_layout(w_pad=3.0)                       # keep the colour bar of panel (a) clear of the axis labels of panel (b)
 ps.save(fig, FIG / "fig_scatter_levels_within.pdf")
 
 # ---------------- Fig 3: small multiples GDP vs internet ----------------

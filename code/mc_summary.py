@@ -44,7 +44,13 @@ def dn(e):
     return "DOLS--GM (0,0)" if e == "DOLS-GM" else e.replace("-", "--")
 
 
+# cells of the auxiliary grids whose design is identical to a core design: use the core cell (2,000 replications), so that
+# every number reported for the same design comes from the same replications
+ALIAS = {("megrid", "iid0.01"): ("core", "S1M_T24"), ("megrid", "ar0.9_0.05"): ("core", "S1P_T24"), ("rcgrid", "kR0.5"): ("core", "S1R_T24")}
+
+
 def load(exp, cell):
+    exp, cell = ALIAS.get((exp, cell), (exp, cell))
     k = (exp, cell)
     if k not in _cache:
         f = MC / f"{exp}__{cell}.npz"
@@ -245,8 +251,9 @@ def main():
     def cellN(s, N):
         return ("core", f"{s}_T24") if N == 17 else ("nsens", f"{s}_N{N}")
     rows = []
-    for s, stat_, lab in (("S1N", "bias", "S1N: bias"), ("S1", "bias", "S1: bias"), ("S1", "cover", "S1: coverage (\\%)"), ("S3", "reject0", "S3: rejection (\\%)"),
-                          ("S1M", "bias", "S1M: bias"), ("S1P", "bias", "S1P: bias"), ("S1H", "cover", "S1H: coverage (\\%)"), ("S4", "bias", "S4: bias")):
+    small = max(abs(stats(*cellN(s_, N), e)["bias"]) for s_ in ("S1N", "S1M") for N in NS for e in key_est + ["CCE-P"])
+    for s, stat_, lab in (("S1", "bias", "S1: bias"), ("S1", "cover", "S1: coverage (\\%)"), ("S3", "reject0", "S3: rejection (\\%)"),
+                          ("S1P", "bias", "S1P: bias"), ("S1H", "cover", "S1H: coverage (\\%)"), ("S4", "bias", "S4: bias")):
         rows.append([f"\\textit{{{lab}}}"] + [""] * len(NS))
         for e in key_est + ["CCE-P"]:
             r = [dn(e)]
@@ -254,7 +261,8 @@ def main():
                 st = stats(*cellN(s, N), e)
                 r.append("--" if st is None or "bias" not in st else (f"{st['bias']:+.3f}" if stat_ == "bias" else f"{100 * st[stat_]:.0f}"))
             rows.append(r)
-    note = (f"$T=24$; {nrep:,} replications at $N=17$ and {nrep_other:,} for the other values of $N$; designs as in Section~\\ref{{sec:mcdesign}} with $N$ countries.")
+    note = (f"$T=24$; {nrep:,} replications at $N=17$ and {nrep_other:,} for the other values of $N$; designs as in Section~\\ref{{sec:mcdesign}} with $N$ countries. "
+            f"Not shown: in S1N (exogenous regressors) and S1M (i.i.d.\\ error of one point) every bias is at most {small:.3f} in absolute value for every $N$.")
     (TAB / "tab_mc_N.tex").write_text(tabular(rows, "l" + "r" * len(NS), header=[["Estimator"] + [f"$N={N}$" for N in NS]], note=note), encoding="utf-8")
     for s in ("S1", "S3", "S1P", "S1M", "S1H", "S4", "S1N"):
         for e in ("CCE-MG", "TWFE", "DOLS pooled", "PMG", "FMOLS-GM", "CS-DL", "CCE-P"):
@@ -270,8 +278,9 @@ def main():
             for N in NS:
                 st = stats(*cellN(s, N), e)
                 ys.append(np.nan if st is None or "bias" not in st else (st["bias"] if stat_ == "bias" else 100 * st[stat_]))
-            ax.plot(NS, ys, "-o", ms=2.5, lw=1.1, color=COL[e], label=e if s == "S1" and stat_ == "bias" else None)
-        ax.set_xlabel("$N$"); ax.set_title(ttl, fontsize=8.5); ax.set_xticks(NS)
+            ax.plot(range(len(NS)), ys, "-o", ms=2.5, lw=1.1, color=COL[e], label=e if s == "S1" and stat_ == "bias" else None)
+        ax.set_xlabel("$N$ (equally spaced categories)"); ax.set_title(ttl, fontsize=8.5)
+        ax.set_xticks(range(len(NS))); ax.set_xticklabels([str(n_) for n_ in NS])
         if stat_ == "cover":
             ax.axhline(95, color=ps.DARK, lw=0.8, ls="--")
         elif stat_ == "reject0":
@@ -342,7 +351,7 @@ def main():
             continue
         dist = f"{mm[mk]['dist']:.2f}" if mk in mm else "--"
         rows.append([lab, dist] + [f"{st[e]['bias']:+.3f}" for e in st] + [f"{pt['ratio']:.2f}", f"{100 * pt['order']:.0f}"])
-    note = (f"$N=17$, $T=24$, {nrep_other:,} replications per design (S1: {nrep:,}); endogenous regressors as in S1. Error process: s.d.\\ of the error in the observed adoption share "
+    note = (f"$N=17$, $T=24$, {nrep_other:,} replications per design (S1, S1M and S1P: {nrep:,}); endogenous regressors as in S1. Error process: s.d.\\ of the error in the observed adoption share "
             "and its persistence; ``interpolated'': independent errors in survey years every four years, linearly interpolated in between. Distance: moment distance of the observed share "
             "from the data (Table~\\ref{tab:calib}); the moments of the true share are re-matched for each error process. Ratio: median of the CCE-MG/TWFE ratio of the estimates "
             f"(observed in the data: {emp['CCE-MG'] / emp['Two-way FE']:.2f}). Order: \\% of replications in which the three CCE-type estimates are all below TWFE, pooled DOLS and PMG, as in the data.")
@@ -368,7 +377,7 @@ def main():
             continue
         pt = pattern("rcgrid", cell)
         rows.append([lab] + [f"{st[e]['bias']:+.3f}" for e in st] + [f"{100 * pt['order']:.0f}"])
-    note = (f"$N=17$, $T=24$, {nrep_other:,} replications; S1 with the adoption share responding to the lagged income disturbance, $d^*_{{it}}=\\ldots+\\kappa_R u_{{i,t-1}}$. Entries: bias of the adoption slope "
+    note = (f"$N=17$, $T=24$, {nrep_other:,} replications ({nrep:,} for $\kappa_R=0.5$, design S1R); S1 with the adoption share responding to the lagged income disturbance, $d^*_{{it}}=\\ldots+\\kappa_R u_{{i,t-1}}$. Entries: bias of the adoption slope "
             "(true value 0.30); Order: \\% of replications with the empirical ordering.")
     (TAB / "tab_mc_rc.tex").write_text(tabular(rows, "lrrrrrrr", header=[["Feedback", "TWFE", "FMOLS--GM", "DOLS pooled", "PMG", "CCE--MG", "CS--DL", "Order \\%"]], note=note, resize=True),
                                        encoding="utf-8")
@@ -379,7 +388,7 @@ def main():
 
     # ---------------- strength of the loading tied to adoption (S1F) ----------------
     rows = []
-    for cell, ex_, lab in (("kF0.1", "kfgrid", "$\kappa_F=0.1$"), ("kF0.25", "kfgrid", "$\kappa_F=0.25$"), ("S1F_T24", "core", "$\kappa_F=0.5$ (S1F)"), ("kF1.0", "kfgrid", "$\kappa_F=1$")):
+    for cell, ex_, lab in (("kF0.1", "kfgrid", r"$\kappa_F=0.1$"), ("kF0.25", "kfgrid", r"$\kappa_F=0.25$"), ("S1F_T24", "core", r"$\kappa_F=0.5$ (design S1F)"), ("kF1.0", "kfgrid", r"$\kappa_F=1$")):
         st = {e: stats(ex_, cell, e) for e in ("TWFE", "FMOLS-GM", "DOLS pooled", "PMG", "CCE-MG", "CS-DL")}
         if any(v is None or "bias" not in v for v in st.values()):
             continue
@@ -388,9 +397,9 @@ def main():
         nm = {"kF0.1": "KfOne", "kF0.25": "KfQuarter", "S1F_T24": "KfHalf", "kF1.0": "KfFull"}[cell]
         set_macros({f"kfTwfe{nm}": f"{st['TWFE']['bias']:+.2f}", f"kfDols{nm}": f"{st['DOLS pooled']['bias']:+.2f}", f"kfPmg{nm}": f"{st['PMG']['bias']:+.2f}",
                     f"kfCce{nm}": f"{st['CCE-MG']['bias']:+.2f}", f"kfOrder{nm}": f"{100 * pt['order']:.0f}", f"kfFull{nm}": f"{100 * pt['full']:.1f}"})
-    note = (f"$N=17$, $T=24$, {nrep_other:,} replications ({nrep:,} for S1F); S1 with a loading $\kappa_F z_i$ of $y$ on the global trend, $z_i$ = standardised earliness of adoption. "
-            "Entries: bias of the adoption slope (true value 0.30); Order and Full as in Table~\ref{tab:mcdisp}.")
-    (TAB / "tab_mc_kf.tex").write_text(tabular(rows, "lrrrrrrrr", header=[["Loading", "TWFE", "FMOLS--GM", "DOLS pooled", "PMG", "CCE--MG", "CS--DL", "Order \%", "Full \%"]], note=note, resize=True),
+    note = (rf"$N=17$, $T=24$, {nrep_other:,} replications ({nrep:,} for S1F); S1 with a loading $\kappa_F z_i$ of $y$ on the global trend, $z_i$ = standardised earliness of adoption. "
+            r"Entries: bias of the adoption slope (true value 0.30); Order and Full as in Table~\ref{tab:mcdisp}.")
+    (TAB / "tab_mc_kf.tex").write_text(tabular(rows, "lrrrrrrrr", header=[["Loading", "TWFE", "FMOLS--GM", "DOLS pooled", "PMG", "CCE--MG", "CS--DL", r"Order \%", r"Full \%"]], note=note, resize=True),
                                        encoding="utf-8")
 
     # ---------------- pre-specified grid ----------------
@@ -588,14 +597,20 @@ def main():
     ps.save(fig, FIG / "fig_mc_dist_T24.pdf")
 
     sc_plot = ["S1", "S1H", "S1F", "S1M", "S1P", "S1R", "S4"]
-    fig, ax = plt.subplots(figsize=(6.6, 3.6))
-    for e in EST:
-        ax.plot([stats("core", f"{s_}_T24", e)["bias"] for s_ in sc_plot], range(len(sc_plot)), "o", color=COL[e], ms=5, label=e)
+    fig, ax = plt.subplots(figsize=(6.8, 3.9))
+    XL = (-0.40, 0.75)
+    for k_, e in enumerate(EST):
+        xs = np.array([stats("core", f"{s_}_T24", e)["bias"] for s_ in sc_plot])
+        ys = np.arange(len(sc_plot)) + (k_ - 4) * 0.045            # small vertical jitter so that coinciding points stay visible
+        inside = (xs >= XL[0]) & (xs <= XL[1])
+        ax.plot(xs[inside], ys[inside], "o", color=COL[e], ms=4.5, label=e)
     ax.axvline(0, color=ps.DARK, lw=0.8)
     ax.set_yticks(range(len(sc_plot))); ax.set_yticklabels([SC_LAB[s_] for s_ in sc_plot], fontsize=7.5)
-    ax.set_xlim(-0.35, 0.35)
-    ax.set_xlabel("Bias of the adoption slope at $T=24$ (true mean slope 0.30; MG outside the axis where its mean bias exceeds 0.35)")
-    ax.legend(fontsize=6.5, ncol=3, loc="lower right"); ax.invert_yaxis()
+    ax.set_xlim(*XL)
+    ax.set_xlabel("Bias of the adoption slope at $T=24$ (true mean slope 0.30)")
+    ax.invert_yaxis()
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=5, fontsize=6.8, bbox_to_anchor=(0.55, -0.02))
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     ps.save(fig, FIG / "fig_mc_hetero.pdf")
 
     fig, ax = plt.subplots(figsize=(4.8, 3.0))

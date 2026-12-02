@@ -1,8 +1,8 @@
 estimator,regressor,coef,se
-"PMG (global ML, year means removed)",ln_gfcf,-0.03621316311223904,0.07700571850704464
-"PMG (global ML, year means removed)",ln_hc,-0.9887737565923201,0.21727600399361469
-"PMG (global ML, year means removed)",inet_s,0.5654008423647855,0.0976459524073056
-"PMG (global ML, year means removed)",ln_trade,0.24264506627804253,0.09407355414057458
+"PMG (highest maximum found, year means removed)",ln_gfcf,-0.03621316311223904,0.07700571850704464
+"PMG (highest maximum found, year means removed)",ln_hc,-0.9887737565923201,0.21727600399361469
+"PMG (highest maximum found, year means removed)",inet_s,0.5654008423647855,0.0976459524073056
+"PMG (highest maximum found, year means removed)",ln_trade,0.24264506627804253,0.09407355414057458
 MG (year means removed),ln_gfcf,-0.08043750374039843,0.26412651846838386
 MG (year means removed),ln_hc,-0.42528977832252507,0.5021024863089769
 MG (year means removed),inet_s,0.4880505860568948,0.23445603474351034

@@ -43,7 +43,7 @@ colnames(dg) <- vars
 add("DOLS-GM (0,0) (year means removed)", colMeans(dg), apply(dg, 2, sd) / sqrt(nrow(dg)))
 
 # PMG (Pesaran, Shin & Smith 1999): independent implementation in R (optim) of the concentrated likelihood, ARDL(1,1) in error-correction form,
-# data net of year means, global maximum over many starting values, curvature standard errors with the df correction n/(n-(K+2)).
+# data net of year means, highest maximum found over many starting values, curvature standard errors with the df correction n/(n-(K+2)).
 units <- unique(d$iso3); K <- length(vars); n <- length(unique(d$year)) - 1
 prep <- lapply(units, function(i) {
   s <- d[d$iso3 == i, ]; X <- as.matrix(s[, paste0(vars, "_dm")]); y <- s$ln_gdppc_dm
@@ -66,7 +66,7 @@ H <- optimHess(best$par, negll, control = list(ndeps = rep(1e-4, K)))
 V <- solve(H) * n / (n - (K + 2))
 names(best$par) <- vars
 se_pmg <- sqrt(diag(V)); names(se_pmg) <- vars
-add("PMG (global ML, year means removed)", best$par, se_pmg)
+add("PMG (highest maximum found, year means removed)", best$par, se_pmg)
 cat("PMG (R): distinct local optima (rounded to 0.02):", length(unique(round(sapply(sols, function(r) r$par[3]) / 0.02))), "; best negll =", best$value, "
 ")
 

@@ -19,10 +19,10 @@
 "DOLS-GM (0,0) (year means removed)","ln_hc",-0.0755258432190492,0.173973786440556
 "DOLS-GM (0,0) (year means removed)","inet_s",0.215058317525552,0.137521071672739
 "DOLS-GM (0,0) (year means removed)","ln_trade",0.0144307910495525,0.063612263813043
-"PMG (global ML, year means removed)","ln_gfcf",-0.0362139500616832,0.0770059429329908
-"PMG (global ML, year means removed)","ln_hc",-0.988775438800042,0.217276182726679
-"PMG (global ML, year means removed)","inet_s",0.565402129531728,0.0976461534865301
-"PMG (global ML, year means removed)","ln_trade",0.242645761391426,0.0940738501290623
+"PMG (highest maximum found, year means removed)","ln_gfcf",-0.0362139500616832,0.0770059429329908
+"PMG (highest maximum found, year means removed)","ln_hc",-0.988775438800042,0.217276182726679
+"PMG (highest maximum found, year means removed)","inet_s",0.565402129531728,0.0976461534865301
+"PMG (highest maximum found, year means removed)","ln_trade",0.242645761391426,0.0940738501290623
 "CS-DL","ln_gfcf",0.0769535990180471,0.0474609810250198
 "CS-DL","ln_hc",-0.065057932143114,0.114179911227523
 "CS-DL","inet_s",0.0217572563644975,0.0592821200418404

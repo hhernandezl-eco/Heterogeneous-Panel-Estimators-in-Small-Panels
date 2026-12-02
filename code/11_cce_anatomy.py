@@ -79,7 +79,7 @@ set_macros({"retEmpNoHc": f"{rho_emp_nohc:.2f}", "retEmp": f"{rho_emp:.2f}", "re
 rows = []
 for K in KS:
     rows.append([f"$K={K}$"] + [f"{res.loc[K, T]:.2f}" for T in TS] + [str(24 - 2 * K - 2), str(24 - K - 1)])
-note = (f"Mean retention ratio $\\rho$ = share of within-unit variation of a regressor left after projecting on $(1,\\bar y_t,\\bar x_t)$, $N=17$, {R} simulated panels per cell "
+note = (f"Mean retention ratio $\\bar r$ (equation~\\eqref{{eq:retention}}) = share of the within-country variation of a regressor left after projecting on $(1,\\bar y_t,\\bar x_t)$, $N=17$, {R} simulated panels per cell "
         f"(I(1) regressors with a global trend and a stationary factor). The last two columns give the residual degrees of freedom of a unit regression with $T=24$ under CCE ($T-2K-2$) "
         f"and under a plain unit regression ($T-K-1$). In the empirical panel ($K=4$, $T=24$) the retention ratio averaged over the four regressors is {rho_emp:.2f} "
         f"and {rho_emp_dig:.3f} for the Internet share alone.")
@@ -91,7 +91,7 @@ for i, K in enumerate(KS):
     ax.plot(range(len(TS)), res.loc[K].values, "-o", ms=3, color=cm(i / (len(KS) - 1)), label=f"$K={K}$")
 ax.axhline(rho_emp, color=ps.RED, lw=1.0, ls="--")
 ax.annotate(f"empirical ($K=4$, $T=24$): {rho_emp:.2f}", (0.05, rho_emp + 0.015), fontsize=7, color=ps.RED)
-ax.set_xticks(range(len(TS))); ax.set_xticklabels(TS); ax.set_xlabel("$T$"); ax.set_ylabel("Retention ratio $\\rho$")
+ax.set_xticks(range(len(TS))); ax.set_xticklabels(TS); ax.set_xlabel("$T$"); ax.set_ylabel("Retention ratio $\\bar r$")
 ax.legend(fontsize=7, ncol=2)
 ps.save(fig, FIG / "fig_cce_retention.pdf")
 print("empirical retention", round(rho_emp, 3))
@@ -99,11 +99,13 @@ print("empirical retention", round(rho_emp, 3))
 # --- Why FMOLS-GM is more biased than TWFE under endogeneity (design S1): pooling versus averaging unit ratios ---
 # The same least-squares regression on the same year-demeaned data, pooled across countries (= TWFE) or estimated country by
 # country and averaged (mean group), gives different simultaneity biases: the mean of unit ratios weights equally countries
-# with little residual adoption variation, whose unit-level bias is large.
+# with little residual adoption variation, whose unit-level bias is large.  The panels are exactly the 2,000 replications of
+# design S1 at T = 24 used in the Monte-Carlo tables (same seeds as code/10_montecarlo.py), so the TWFE and FMOLS-GM biases
+# coincide with those reported there.
 import lib.dgp as G
 acc = {"tw": [], "pool": [], "mg": [], "fm": []}
-for r in range(300):
-    rg = np.random.default_rng(np.random.SeedSequence([SEED, 1111, r]))
+for r in range(2000):
+    rg = np.random.default_rng(np.random.SeedSequence([SEED, 2027, r, 24, 17]))
     Ys, Xs = G.simulate(rg, 24, G.scenario("S1"))
     Yw_, Xw_ = E.within(E.csd_demean(Ys)), E.within(E.csd_demean(Xs))
     Kx = Xs.shape[2]
@@ -111,5 +113,9 @@ for r in range(300):
     acc["mg"].append(np.mean([np.linalg.lstsq(Xw_[i], Yw_[i], rcond=None)[0][2] for i in range(Xs.shape[0])]))
     acc["tw"].append(E.twfe_cluster(Ys, Xs)["b"][2]); acc["fm"].append(E.fmols_gm(Ys, Xs)["b"][2])
 bias = {k: np.mean(v) - 0.30 for k, v in acc.items()}
+_cache = ROOT / "output" / "mc_r1" / "core__S1_T24.npz"
+if _cache.exists():                                   # consistency with the Monte-Carlo tables (TWFE = column 0, FMOLS-GM = column 1)
+    _b = np.load(_cache)["base"][:, :, 0, 2]
+    assert abs(_b[:, 0].mean() - 0.30 - bias["tw"]) < 1e-8 and abs(_b[:, 1].mean() - 0.30 - bias["fm"]) < 1e-8, "anatomy panels differ from the MC cache"
 set_macros({"anatPoolBias": f"{bias['pool']:+.3f}", "anatMgBias": f"{bias['mg']:+.3f}", "anatTwBias": f"{bias['tw']:+.3f}", "anatFmBias": f"{bias['fm']:+.3f}"})
 print("pooled vs mean-group simultaneity bias (S1):", {k: round(v, 3) for k, v in bias.items()})

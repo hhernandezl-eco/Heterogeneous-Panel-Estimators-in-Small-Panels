@@ -184,7 +184,7 @@ set_macros({"nPhiNeg": int((phi < 0).sum())})
 fd = inet_df.copy()
 fd["b"], fd["se"] = 10 * fd["b"], 10 * fd["se"]                   # association of a ten-percentage-point rise, in per cent (0.1 x 100)
 fd["lo"], fd["hi"] = fd.b - 1.96 * fd.se, fd.b + 1.96 * fd.se
-fig, ax = plt.subplots(figsize=(6.2, 4.3))
+fig, ax = plt.subplots(figsize=(6.6, 4.6))
 yy = np.arange(len(fd))[::-1]
 colors = [ps.GREY if f == "static" else ps.BLUE for f in fd.family]
 for y_, (_, r), c in zip(yy, fd.iterrows(), colors):
@@ -192,10 +192,11 @@ for y_, (_, r), c in zip(yy, fd.iterrows(), colors):
     ax.plot(r.b, y_, "o", color=c, ms=4.5)
 ax.axvline(0, color=ps.DARK, lw=0.8)
 ax.set_yticks(yy); ax.set_yticklabels([("DOLS-GM (0,0)" if e_ == "DOLS-GM" else e_) for e_ in fd.estimator])
-ax.set_xlabel("Association of a 10-percentage-point rise in Internet use with GDP per capita\n(per cent; point estimate and 95% interval)")
+ax.set_xlabel("GDP per capita associated with a 10-point rise in Internet use\n(per cent; point estimate and 95% interval)")
 ax.plot([], [], "o-", color=ps.GREY, label="Static benchmarks (not CSD-robust)")
 ax.plot([], [], "o-", color=ps.BLUE, label="Long-run / dynamic estimators")
-ax.legend(loc="lower right")
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
+fig.tight_layout()
 ps.save(fig, FIG / "fig_forest_inet.pdf")
 
 # ---- Figure: country-level long-run Internet coefficients (FMOLS, CCE-MG) ----

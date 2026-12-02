@@ -166,7 +166,7 @@ se_an = np.sqrt(np.diag(V_an))
 pm_loc = E.pmg(Yd, Xd, theta0=pm["modes"][1][1] if pm["n_modes"] > 1 else pm["b"], se=True)           # a local optimum, for a like-for-like comparison
 V_an_l = np.linalg.inv(pmg_info(Yd, Xd, pm["b"]))
 rel = np.abs(pm["se_ml"] / np.sqrt(np.diag(V_an_l)) - 1).max()
-add("PMG", "numerical-Hessian s.e. vs analytic expected-information s.e. at the global optimum (max relative gap)", f"{rel:.2f}", rel < 0.35)
+add("PMG", "numerical-Hessian s.e. vs analytic expected-information s.e. at the highest maximum found (max relative gap)", f"{rel:.2f}", rel < 0.35)
 
 # ---------------------------------------------------------------- 7. Coverage under the correctly specified design of each estimator
 def sim_pmg_ecm(rng, N=17, T=24, K=2, th=np.array([0.5, -0.3])):

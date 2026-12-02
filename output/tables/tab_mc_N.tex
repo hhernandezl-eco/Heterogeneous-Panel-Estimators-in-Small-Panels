@@ -1,14 +1,6 @@
 \begin{tabular}{lrrrrr}\toprule
 Estimator & $N=10$ & $N=15$ & $N=17$ & $N=25$ & $N=40$ \\
 \midrule
-\textit{S1N: bias} &  &  &  &  &  \\
-TWFE & +0.001 & -0.003 & -0.002 & +0.000 & -0.001 \\
-FMOLS--GM & -0.002 & -0.005 & -0.000 & +0.004 & -0.001 \\
-DOLS pooled & +0.004 & -0.004 & -0.001 & +0.000 & -0.000 \\
-PMG & +0.001 & -0.003 & -0.002 & +0.001 & +0.000 \\
-CCE--MG & -0.000 & -0.005 & -0.002 & +0.002 & -0.002 \\
-CS--DL & -0.004 & +0.008 & -0.004 & +0.003 & -0.001 \\
-CCE--P & -0.006 & -0.002 & -0.003 & -0.000 & -0.002 \\
 \textit{S1: bias} &  &  &  &  &  \\
 TWFE & +0.028 & +0.021 & +0.022 & +0.022 & +0.019 \\
 FMOLS--GM & +0.060 & +0.057 & +0.064 & +0.065 & +0.063 \\
@@ -33,14 +25,6 @@ PMG & 52 & 55 & 56 & 57 & 60 \\
 CCE--MG & 9 & 7 & 7 & 5 & 6 \\
 CS--DL & 9 & 6 & 7 & 6 & 4 \\
 CCE--P & 10 & 8 & 7 & 6 & 6 \\
-\textit{S1M: bias} &  &  &  &  &  \\
-TWFE & +0.010 & +0.006 & +0.007 & +0.008 & +0.006 \\
-FMOLS--GM & +0.014 & +0.011 & +0.018 & +0.022 & +0.018 \\
-DOLS pooled & +0.011 & +0.003 & +0.007 & +0.008 & +0.007 \\
-PMG & -0.007 & -0.013 & -0.012 & -0.011 & -0.010 \\
-CCE--MG & +0.010 & +0.008 & +0.010 & +0.011 & +0.010 \\
-CS--DL & +0.008 & +0.015 & +0.008 & +0.015 & +0.014 \\
-CCE--P & +0.015 & +0.017 & +0.018 & +0.017 & +0.018 \\
 \textit{S1P: bias} &  &  &  &  &  \\
 TWFE & -0.118 & -0.117 & -0.114 & -0.111 & -0.112 \\
 FMOLS--GM & -0.171 & -0.181 & -0.175 & -0.173 & -0.173 \\
@@ -66,4 +50,4 @@ CCE--MG & -0.237 & -0.238 & -0.241 & -0.238 & -0.242 \\
 CS--DL & -0.225 & -0.231 & -0.223 & -0.221 & -0.222 \\
 CCE--P & -0.205 & -0.208 & -0.204 & -0.205 & -0.209 \\
 \bottomrule\end{tabular}
-\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $T=24$; 2,000 replications at $N=17$ and 1,000 for the other values of $N$; designs as in Section~\ref{sec:mcdesign} with $N$ countries.\end{minipage}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize $T=24$; 2,000 replications at $N=17$ and 1,000 for the other values of $N$; designs as in Section~\ref{sec:mcdesign} with $N$ countries. Not shown: in S1N (exogenous regressors) and S1M (i.i.d.\ error of one point) every bias is at most 0.022 in absolute value for every $N$.\end{minipage}
