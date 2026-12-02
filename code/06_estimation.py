@@ -287,7 +287,8 @@ note = ("Dependent variable: annual log growth of GDP per capita ($\\Delta$ ln G
 (TAB / "tab_growth.tex").write_text(tabular(rows, "l" + "c" * len(specs), header=[[""] + list(specs)], midrules=[2 * len(gl) - 1], note=note), encoding="utf-8")
 m2 = gm["(2)"][0]
 set_macros({"growthCoef": f"{m2.params['d_inet_s']:.3f}", "growthSe": f"{m2.bse['d_inet_s']:.3f}",
-            "growthP": f"{m2.pvalues['d_inet_s']:.3f}", "wcbGrowthTwo": f"{gwcb['(2)'][0]:.2f}", "wcbGrowthThree": f"{gwcb['(3)'][0]:.2f}"})
+            "growthP": f"{m2.pvalues['d_inet_s']:.3f}", "wcbGrowthTwo": f"{gwcb['(2)'][0]:.2f}", "wcbGrowthThree": f"{gwcb['(3)'][0]:.2f}",
+            "growthPtg": fp(gwcb['(2)'][2]), "growthPwcb": fp(gwcb['(2)'][0])})
 print("growth spec (2):", m2.params["d_inet_s"], m2.bse["d_inet_s"], m2.pvalues["d_inet_s"])
 
 # ---- Local projections: cumulative response of GDPpc to a change in Internet adoption ----

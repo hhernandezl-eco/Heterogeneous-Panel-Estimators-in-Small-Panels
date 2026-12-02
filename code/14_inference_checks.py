@@ -22,6 +22,12 @@ Yd, Xd = E.csd_demean(Y), E.csd_demean(X)
 rows, rec, rec_abs = [], {}, {}
 
 
+def abs_indep(T_):
+    """Mean absolute sample correlation of two independent series of length T_ (normal approximation)."""
+    return float(np.sqrt(2 / (np.pi * T_)))
+
+
+
 def add(label, Emat, table):
     Emat = Emat[:, np.all(np.isfinite(Emat), axis=0)]
     r = E.cd_test(Emat)
@@ -119,7 +125,12 @@ for h in (0, 2, 4, 6):
 
 note = ("Residuals of each fitted model (data and specifications as in the corresponding tables). CD: Pesaran's statistic of cross-sectional dependence, $N(0,1)$ under independence "
         "(1\\% critical value 2.58); $\\bar\\rho$ and $|\\bar\\rho|$: mean and mean absolute pairwise correlation of the residuals across the 17 countries. "
-        "Country-clustered standard errors assume independent countries; they are defensible where the residual dependence is weak.")
+        "CD is proportional to the mean signed correlation, so it can be close to zero when correlations of opposite sign cancel; removing year means makes the "
+        "mean correlation about $-1/(N-1)$ mechanically. For independent series of $T$ periods the mean absolute correlation would be about $(2/\\pi T)^{1/2}$ "
+        f"({abs_indep(24):.2f} for $T=24$, {abs_indep(15):.2f} for $T=15$). Periods: years over which the residuals are computed; for FMOLS-GM and DOLS-GM (0,0) "
+        "these are the residuals of the cointegrating regression in levels (24 years), although the estimators use first differences and therefore 23 years "
+        "of effective observations per country (Table~\\ref{tab:longrun}). Standard errors that treat countries as independent (country-clustered, "
+        "nonparametric mean-group or likelihood-based) are better founded where both measures indicate weak dependence.")
 (TAB / "tab_resid_cd.tex").write_text(tabular(rows, "llrrrrr", header=[["Table", "Model", "Periods", "CD", "$p$", "$\\bar\\rho$", "$|\\bar\\rho|$"]],
                                               midrules=[1, 9], note=note, resize=True), encoding="utf-8")
 note = ("Impact coefficient of the local projection of the cumulative change in ln GDP per capita on the change in the Internet share, with country-clustered and "
@@ -133,6 +144,7 @@ lp_abs = [v for k, v in rec_abs.items() if k.startswith("LP")]
 gm_abs = [rec_abs[k] for k in ("FMOLS-GM", "DOLS-GM (0,0)", "PMG", "MG", "CCE-MG", "CS-DL")]
 set_macros({"absRhoTwfe": f"{rec_abs['Two-way fixed effects']:.2f}", "absRhoDols": f"{rec_abs['DOLS pooled']:.2f}",
             "absRhoCcep": f"{rec_abs['CCE-P']:.2f}", "absRhoGmMin": f"{min(gm_abs):.2f}", "absRhoGmMax": f"{max(gm_abs):.2f}",
-            "absRhoLpFirst": f"{lp_abs[0]:.2f}", "absRhoLpLast": f"{lp_abs[-1]:.2f}"})
+            "absRhoLpFirst": f"{lp_abs[0]:.2f}", "absRhoLpLast": f"{lp_abs[-1]:.2f}",
+            "absRhoIndep": f"{abs_indep(24):.2f}", "absRhoIndepShort": f"{abs_indep(15):.2f}"})
 print(pd.DataFrame(rows, columns=["table", "model", "T", "CD", "p", "rho", "absrho"]).to_string())
 print(pd.DataFrame(dk_rows, columns=["h", "b", "se_cl", "se_dk"]).to_string())

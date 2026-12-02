@@ -157,7 +157,7 @@ def main():
                 st = stats("core", f"{s}_T24", e, bench=bench)
                 r += [f"{st['bias']:+.3f}", f"{100 * st['cover']:.0f}"] if st and "bias" in st else ["--", "--"]
         rows.append(r)
-    note = (note_base.replace("(true value 0.30 except in S3)", "") + " Three benchmarks: $\\theta$ = population mean of the country slopes (0.30); $\\bar\\theta_N$ = equal-weight mean of the 17 "
+    note = (note_base.replace(" (true value 0.30 except in S3)", "").replace("RMSE around the true value; ", "") + " Three benchmarks: $\\theta$ = population mean of the country slopes (0.30); $\\bar\\theta_N$ = equal-weight mean of the 17 "
             "country slopes in each draw; $\\theta_P$ = the pooled (TWFE) target, the coefficient that two-way fixed effects would estimate without sampling or measurement error, "
             "i.e.\\ the two-way fixed-effects coefficient of the noise-free signal $\\mathbf x_{it}'\\boldsymbol\\theta_i$ on $\\mathbf x_{it}$ (Section~\\ref{sec:framework}). "
             "Group-mean estimators target $\\bar\\theta_N$ (and $\\theta$); pooled estimators target $\\theta_P$, which differs from $\\bar\\theta_N$ when the slopes are correlated with the "
@@ -279,7 +279,7 @@ def main():
                 st = stats(*cellN(s, N), e)
                 ys.append(np.nan if st is None or "bias" not in st else (st["bias"] if stat_ == "bias" else 100 * st[stat_]))
             ax.plot(range(len(NS)), ys, "-o", ms=2.5, lw=1.1, color=COL[e], label=e if s == "S1" and stat_ == "bias" else None)
-        ax.set_xlabel("$N$ (equally spaced categories)"); ax.set_title(ttl, fontsize=8.5)
+        ax.set_xlabel("Number of countries $N$"); ax.set_title(ttl, fontsize=8.5)
         ax.set_xticks(range(len(NS))); ax.set_xticklabels([str(n_) for n_ in NS])
         if stat_ == "cover":
             ax.axhline(95, color=ps.DARK, lw=0.8, ls="--")
