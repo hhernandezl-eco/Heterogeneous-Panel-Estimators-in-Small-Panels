@@ -17,7 +17,7 @@ steps = []                                       # (script path, extra args)
 if "--download" in sys.argv:
     steps += [(CODE / "01_download_data.py", []), (CODE / "01b_download_vintages.py", [])]
 for f in ["02_build_panel.py", "03_descriptives.py", "04_diagnostics.py", "05_cointegration.py",
-          "06_estimation.py", "07_causality.py", "08_robustness.py", "09_accounting.py", "12_calibration.py", "14_inference_checks.py"]:
+          "06_estimation.py", "07_causality.py", "08_robustness.py", "09_accounting.py", "12_calibration.py", "16_reliability_check.py", "14_inference_checks.py"]:
     steps.append((CODE / f, []))
 if "--montecarlo" in sys.argv:
     steps.append((CODE / "10_montecarlo.py", ["run"]))

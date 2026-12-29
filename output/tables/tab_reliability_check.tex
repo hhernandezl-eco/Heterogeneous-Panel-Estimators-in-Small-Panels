@@ -1,0 +1,19 @@
+\resizebox{\tablewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}\toprule
+ &  &  & \multicolumn{4}{c}{CCE} & \multicolumn{2}{c}{TWFE} \\
+Error process & $\sigma_m$ & $N$ & Simulated & Eq.~\eqref{eq:att} & With $(1-1/N)$ & Unit mean & Simulated & Eq.~\eqref{eq:att} \\
+\midrule
+i.i.d. & 0.01 & 10 & 0.81 & 0.79 & 0.81 & 0.78 & 0.96 & 0.96 \\
+ &  & 17 & 0.81 & 0.80 & 0.81 & 0.77 & 0.96 & 0.96 \\
+ &  & 40 & 0.81 & 0.80 & 0.81 & 0.77 & 0.97 & 0.97 \\
+\midrule
+i.i.d. & 0.02 & 10 & 0.32 & 0.24 & 0.32 & 0.25 & 0.83 & 0.83 \\
+ &  & 17 & 0.32 & 0.27 & 0.32 & 0.25 & 0.84 & 0.84 \\
+ &  & 40 & 0.30 & 0.29 & 0.30 & 0.24 & 0.84 & 0.84 \\
+\midrule
+AR(1), 0.9 & 0.05 & 10 & 0.28 & 0.20 & 0.28 & 0.21 & 0.61 & 0.61 \\
+ &  & 17 & 0.28 & 0.24 & 0.28 & 0.21 & 0.62 & 0.62 \\
+ &  & 40 & 0.27 & 0.25 & 0.27 & 0.20 & 0.62 & 0.62 \\
+\bottomrule\end{tabular}
+}
+\\[3pt]\begin{minipage}{\tablewidth}\footnotesize Attenuation factor of the adoption slope caused by measurement error in panels simulated from the calibrated design with endogenous regressors ($T=24$, 2,000 replications). Simulated: $\sum_i\mathbf d_i'M_i\mathbf d_i^*/\sum_i\mathbf d_i'M_i\mathbf d_i$, the factor of a pooled coefficient, with $M_i$ the projection of the estimator, including the other regressors and, for CCE, the averages of the observed share. Eq.~\eqref{eq:att}: the formula of the article, which takes the projection as given. With $(1-1/N)$: the formula with $\kappa_{CCE}(1-1/N)$ in place of $\kappa_{CCE}$, which accounts for the measurement error in the averages. Unit mean: mean over countries of the unit factors $\mathbf d_i'M_i\mathbf d_i^*/\mathbf d_i'M_i\mathbf d_i$, which weights the countries equally, as CCE-MG does.\end{minipage}

@@ -13,7 +13,7 @@ common random numbers):
   megrid   size, persistence and type of the measurement error (moment-matched), plus the design of the original submission
   rcgrid   strength of the reverse-causality feedback
   kfgrid   strength of the global-trend loading tied to adoption timing (S1F with kappa_F in {0.1, 0.25, 1})
-  grid     pre-specified factorial grid: error {none, i.i.d. 0.01, AR(0.9) 0.05} x feedback {0, 0.5} x heterogeneity {0, 1}
+  grid     structured factorial grid: error {none, i.i.d. 0.01, AR(0.9) 0.05} x feedback {0, 0.5} x heterogeneity {0, 1}
            x loadings tied to adoption {0, 0.5} x error persistence rho_e {0.5, 0.85}, plus S3 with the three error designs (500 replications per cell)
 
 Blocks stored for every replication (output/mc_r1/<experiment>__<cell>.npz):

@@ -403,7 +403,7 @@ def main():
     (TAB / "tab_mc_kf.tex").write_text(tabular(rows, "lrrrrrrrr", header=[["Loading", "TWFE", "FMOLS--GM", "DOLS pooled", "PMG", "CCE--MG", "CS--DL", r"Order \%", r"Full \%"]], note=note, resize=True),
                                        encoding="utf-8")
 
-    # ---------------- pre-specified grid ----------------
+    # ---------------- structured factorial grid ----------------
     data_m = np.array([cal["data_moments"][k] for k in ("sd_tw", "sd_cce", "sd_dd", "ac_dd")])
     def mdist(m):
         dev = np.array([(m[0] - data_m[0]) / data_m[0], (m[1] - data_m[1]) / data_m[1], (m[2] - data_m[2]) / data_m[2], m[3] - data_m[3]])
@@ -442,7 +442,7 @@ def main():
         ngrid = load("grid", "enone_kR0.0_h0.0_kF0.0_r0.5")["base"].shape[0]
         d_norc = co[co.kR == 0].dist.mean()
         d_rc_nokf, d_rc_kf = co[(co.kR == 0.5) & (co.kF == 0)].dist.mean(), co[(co.kR == 0.5) & (co.kF == 0.5)].dist.mean()
-        note = (f"Pre-specified factorial grid ($3\\times2\\times2\\times2\\times2=48$ cointegrated designs plus S3 with each error process), $N=17$, $T=24$, {ngrid:,} replications per cell. "
+        note = (f"Structured factorial grid ($3\\times2\\times2\\times2\\times2=48$ cointegrated designs plus S3 with each error process), $N=17$, $T=24$, {ngrid:,} replications per cell. "
                 "For each level of a factor the entries average over all cells with that level (marginal means). Order: \\% of replications with the empirical ordering; Range: "
                 "\\% with a range across the eight long-run estimators at least as large as in the data; Full: range, all eight estimates positive and the ordering together; Ratio: "
                 f"median CCE-MG/TWFE ratio (data {emp['CCE-MG'] / emp['Two-way FE']:.2f}); Distance: moment distance of the simulated adoption share from the data (sd$_{{tw}}$, sd$_{{cce}}$, sd$_\\Delta$, ac$_\\Delta$). "
@@ -454,7 +454,7 @@ def main():
         top = co.sort_values("full", ascending=False).head(8)
         rows = [[lab_err[r_.error], f"{r_.kR:g}", f"{r_.het:g}", f"{r_.kF:g}", f"{r_.rho:g}", f"{100 * r_.order:.0f}", f"{100 * r_.range:.0f}", f"{100 * r_.full:.1f}", f"{r_.dist:.2f}"]
                 for _, r_ in top.iterrows()]
-        note = "The eight cells of the pre-specified grid with the highest probability of the full empirical pattern. Columns as in Table~\\ref{tab:mcgrid}."
+        note = "The eight cells of the structured factorial grid with the highest probability of the full empirical pattern. Columns as in Table~\\ref{tab:mcgrid}."
         (TAB / "tab_mc_grid_top.tex").write_text(tabular(rows, "lrrrrrrrr", header=[["Error", "$\\kappa_R$", "Het.", "$\\kappa_F$", "$\\rho_e$", "Order \\%", "Range \\%", "Full \\%", "Distance"]],
                                                          note=note, resize=True), encoding="utf-8")
         mfac = lambda fac, lv, col: co[co[fac] == lv][col].mean()
@@ -502,7 +502,7 @@ def main():
             "significantly positive and at least one is not; Sign = estimates of both signs; Order = the three CCE-type estimates below TWFE, pooled DOLS and PMG; Full = range, "
             "all eight positive and the ordering together. Search: at least one estimator in the set is significantly positive ($t>1.96$: a two-sided 5\\% test that rejects with a "
             "positive estimate, i.e.\\ the upper tail of a one-sided 2.5\\% test), over all nine estimators (9), without PMG (8), and without PMG and MG (7).")
-    (TAB / "tab_mc_dispersion.tex").write_text(tabular(rows, "p{4.6cm}rrrrrrrrr", header=[["Design", "Median range", "P(range)", "Mixed", "Sign", "Order", "Full", "Search (9)", "Search (8)", "Search (7)"]],
+    (TAB / "tab_mc_dispersion.tex").write_text(tabular(rows, "lrrrrrrrrr", header=[["Design", "Median range", "P(range)", "Mixed", "Sign", "Order", "Full", "Search (9)", "Search (8)", "Search (7)"]],
                                                        note=note, resize=True), encoding="utf-8")
     set_macros({"empRange": f"{emp_range:.2f}", "empMax": f"{emp[EMP8].max():.3f}", "empMin": f"{emp[EMP8].min():.3f}", "empMaxPct": f"{100 * 0.1 * emp[EMP8].max():.1f}"})
     # per-estimator positive rejection under S3 and a joint (max-t) critical value that accounts for dependence across estimators
@@ -560,7 +560,7 @@ def main():
             "below $10^{-3}$) and second-order (positive-definite Hessian) conditions; Converged: mean number of the six runs that do; Multiple: more than one distinct maximum; "
             "Material: a maximum whose long-run slopes differ from those of the best by more than 0.1; LR: median likelihood-ratio distance between the best and that maximum; "
             "$\\#\\phi_i\\ge0$: mean number of countries with a non-negative adjustment coefficient at the reported maximum.")
-    (TAB / "tab_mc_pmgdiag.tex").write_text(tabular(rows_p, "p{5.2cm}rrrrrr", header=[["Design", "Failed \\%", "Converged", "Multiple \\%", "Material \\%", "LR", "$\\#\\phi_i\\ge0$"]],
+    (TAB / "tab_mc_pmgdiag.tex").write_text(tabular(rows_p, "lrrrrrr", header=[["Design", "Failed \\%", "Converged", "Multiple \\%", "Material \\%", "LR", "$\\#\\phi_i\\ge0$"]],
                                                     note=note, resize=True), encoding="utf-8")
 
     # ---------------- dynamic augmentations (T = 30) ----------------
@@ -651,7 +651,7 @@ def main():
     for ax, ttl, yl in [(axs[0], "(a) S3, no cointegration: spurious rejections", "Rejection rate of H$_0$: slope = 0 (%)"),
                         (axs[1], "(b) S1, endogenous regressors: 95% coverage", "Coverage (%)")]:
         ax.set_xticks(range(len(TS))); ax.set_xticklabels(TS); ax.set_xlabel("$T$ (fixed timing)"); ax.set_title(ttl, fontsize=8.5); ax.set_ylabel(yl)
-    axs[0].legend(fontsize=6.5, ncol=1, loc="upper right")
+    fig.legend(*axs[0].get_legend_handles_labels(), fontsize=7, ncol=5, loc="lower center", bbox_to_anchor=(0.5, -0.11))
     fig.tight_layout()
     ps.save(fig, FIG / "fig_mc_size_cover.pdf")
     print("summary done; empirical range", round(emp_range, 3))

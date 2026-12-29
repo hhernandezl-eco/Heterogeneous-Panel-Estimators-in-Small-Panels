@@ -6,7 +6,7 @@
     autocorrelation of the (two-way demeaned) first difference, and the local-projection response of the share
     itself four years after a change (a share response at or above one is hard to reconcile with large i.i.d. error).
 (c) External anchor: revisions of the same country-year value across WDI releases (2018-2024 archives).
-(d) Corrected attenuation arithmetic (equation (5) of the paper): reliability of estimator E is
+(d) Corrected attenuation arithmetic (equation (9) of the paper): reliability of estimator E is
         R_E = 1 - kappa_E sigma_m^2 / V_E,
     where V_E is the OBSERVED variance of the share after the projection that E applies (including the other
     regressors, Frisch-Waugh-Lovell) and kappa_E the share of the error variance that survives that projection
@@ -271,7 +271,8 @@ note = ("Reliability $\\mathcal R_E=1-\\kappa_E\\sigma_m^2/V_E$ of the adoption 
         f"$V_{{CCE}}={V_cce:.5f}$, s.d.\\ {np.sqrt(V_cce):.3f}); $\\kappa_E$ is the share of the error variance that survives the same projection (simulated for each error process). "
         "Ratio: predicted CCE/TWFE attenuation ratio $\\mathcal R_{CCE}/\\mathcal R_{TWFE}$; the observed ratio of the CCE-MG to the TWFE estimate is "
         f"{obs_ratio:.2f}. Bound: the largest $\\sigma_m$ compatible with $V_{{CCE}}\\geq\\kappa_{{CCE}}\\sigma_m^2$, i.e.\\ the error s.d.\\ at which all the variation "
-        "left after the CCE projection would be noise.")
+        "left after the CCE projection would be noise. The projection is taken as given; accounting for the measurement error in the cross-sectional averages "
+        "replaces $\\kappa_{CCE}$ by $\\kappa_{CCE}(1-1/N)$ (Table~\\ref{Stab:relcheck}).")
 (TAB / "tab_reliability.tex").write_text(tabular(rel_rows, "llrrrr", header=[["Error process", "$\\sigma_m$", "$\\mathcal R_{TWFE}$", "$\\mathcal R_{CCE}$", "Ratio", "Bound on $\\sigma_m$"]],
                                                   midrules=[3, 7, 11], note=note), encoding="utf-8")
 iid = relinfo["i.i.d."]

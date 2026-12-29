@@ -180,25 +180,6 @@ rows = [[LATAM[i], f"{p:.3f}"] for i, p in zip(ids, phi)]
 (TAB / "tab_pmg_detail.tex").write_text(tabular(rows, "lr", header=[["Country", "$\\hat\\phi_i$"]]), encoding="utf-8")
 set_macros({"nPhiNeg": int((phi < 0).sum())})
 
-# ---- Figure: forest plot of the Internet coefficient ----
-fd = inet_df.copy()
-fd["b"], fd["se"] = 10 * fd["b"], 10 * fd["se"]                   # association of a ten-percentage-point rise, in per cent (0.1 x 100)
-fd["lo"], fd["hi"] = fd.b - 1.96 * fd.se, fd.b + 1.96 * fd.se
-fig, ax = plt.subplots(figsize=(6.6, 4.6))
-yy = np.arange(len(fd))[::-1]
-colors = [ps.GREY if f == "static" else ps.BLUE for f in fd.family]
-for y_, (_, r), c in zip(yy, fd.iterrows(), colors):
-    ax.plot([r.lo, r.hi], [y_, y_], color=c, lw=1.6)
-    ax.plot(r.b, y_, "o", color=c, ms=4.5)
-ax.axvline(0, color=ps.DARK, lw=0.8)
-ax.set_yticks(yy); ax.set_yticklabels([("DOLS-GM (0,0)" if e_ == "DOLS-GM" else e_) for e_ in fd.estimator])
-ax.set_xlabel("GDP per capita associated with a 10-point rise in Internet use\n(per cent; point estimate and 95% interval)")
-ax.plot([], [], "o-", color=ps.GREY, label="Static benchmarks (not CSD-robust)")
-ax.plot([], [], "o-", color=ps.BLUE, label="Long-run / dynamic estimators")
-ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
-fig.tight_layout()
-ps.save(fig, FIG / "fig_forest_inet.pdf")
-
 # ---- Figure: country-level long-run Internet coefficients (FMOLS, CCE-MG) ----
 # each panel is sorted by its own estimates, so the panels cannot share the vertical axis (its labels would belong to one panel only)
 fig, axs = plt.subplots(1, 2, figsize=(7.0, 4.0), sharey=False)
@@ -364,22 +345,22 @@ ax.fill_between(irf.h, irf.b - TC * irf.se, irf.b + TC * irf.se, color=ps.BLUE, 
 ax.plot(irf.h, irf.b, "o-", color=ps.BLUE, ms=4)
 ax.axhline(0, color=ps.DARK, lw=0.8)
 ax.set_xlabel("Years after the change ($h$)")
-ax.set_ylabel("Cumulative response of ln GDPpc")
+ax.set_ylabel("Response of ln GDPpc")
 ax.set_title("(a) GDP per capita", fontsize=8.5)
 ax = axs[1]
 ax.fill_between(irf.h, irf.bx - TC * irf.sex, irf.bx + TC * irf.sex, color=ps.ORANGE, alpha=0.18)
 ax.plot(irf.h, irf.bx, "o-", color=ps.ORANGE, ms=4)
 ax.axhline(0, color=ps.DARK, lw=0.8)
 ax.set_xlabel("Years after the change ($h$)")
-ax.set_ylabel("Cumulative response of Internet share")
+ax.set_ylabel("Response of the Internet share")
 ax.set_title("(b) Internet-use share", fontsize=8.5)
 ax = axs[2]
 ax.fill_between(irf.h, irf.mult - TC * irf.mult_se, irf.mult + TC * irf.mult_se, color=ps.GREEN, alpha=0.18)
 ax.plot(irf.h, irf.mult, "o-", color=ps.GREEN, ms=4)
 ax.axhline(0, color=ps.DARK, lw=0.8)
-ax.set_xlabel("Horizon $h$")
-ax.set_ylabel("Implied semi-elasticity (LP-IV)")
-ax.set_title("(c) Multiplier with joint 95% band", fontsize=8.5)
+ax.set_xlabel("Years after the change ($h$)")
+ax.set_ylabel("Cumulative multiplier")
+ax.set_title("(c) LP-IV multiplier", fontsize=8.5)
 fig.tight_layout()
 ps.save(fig, FIG / "fig_irf.pdf")
 def at(h, c): return irf.loc[irf.h == h, c].iloc[0]
@@ -446,6 +427,32 @@ set_macros({"pmgAdmInet": f"{pm_adm['b'][J_INET]:.3f}", "pmgAdmInetSe": f"{pm_ad
             "hpjCceInetSe": f"{hpj_mg['se'][J_INET]:.3f}", "hpjCcepInet": f"{hpj_p['b'][J_INET]:.3f}", "hpjCcepInetSe": f"{hpj_p['se'][J_INET]:.3f}"})
 print("extra estimators:", pd.DataFrame(extra_rec).round(3).to_string())
 
+# ---- Figure: forest plot of the Internet coefficient (static benchmarks, eight standard and four additional long-run estimators) ----
+SHORT = {"Interactive fixed effects (Bai 2009), 2 factors": "IFE (2 factors)", "CupFM-type (Bai, Kao and Ng 2009), 2 factors": "CupFM-type (2 factors)",
+         "CCE-MG, half-panel jackknife bias correction": "CCE-MG, jackknife", "CCE-P, half-panel jackknife bias correction": "CCE-P, jackknife"}
+add_df = pd.DataFrame([{"estimator": SHORT[r_["estimator"]], "family": "additional", "b": r_["b"], "se": r_["se"]} for r_ in extra_rec if r_["estimator"] in SHORT])
+fd = pd.concat([inet_df, add_df], ignore_index=True)
+fd["b"], fd["se"] = 10 * fd["b"], 10 * fd["se"]                   # association of a ten-percentage-point rise, in per cent (0.1 x 100)
+fd["lo"], fd["hi"] = fd.b - 1.96 * fd.se, fd.b + 1.96 * fd.se
+fig, ax = plt.subplots(figsize=(6.6, 5.4))
+yy = np.arange(len(fd))[::-1]
+FAM = {"static": (ps.GREY, "o", "Static benchmarks"), "long-run": (ps.BLUE, "o", "Eight standard long-run estimators"), "additional": (ps.ORANGE, "s", "Four additional estimators")}
+for y_, (_, r) in zip(yy, fd.iterrows()):
+    c, mk, _lab = FAM[r.family]
+    ax.plot([r.lo, r.hi], [y_, y_], color=c, lw=1.6)
+    ax.plot(r.b, y_, mk, color=c, ms=4.5)
+ax.axvline(0, color=ps.DARK, lw=0.8)
+ax.set_yticks(yy); ax.set_yticklabels([("DOLS-GM (0,0)" if e_ == "DOLS-GM" else e_) for e_ in fd.estimator])
+ax.set_xlabel("GDP per capita associated with a 10-point rise in Internet use\n(per cent; point estimate and 95% interval)")
+for c, mk, lab_ in FAM.values():
+    ax.plot([], [], mk + "-", color=c, label=lab_)
+ax.legend(loc="upper center", bbox_to_anchor=(0.42, -0.15), ncol=3, fontsize=7.5, columnspacing=1.2)
+fig.tight_layout()
+ps.save(fig, FIG / "fig_forest_inet.pdf")
+# the same quantity for the extreme estimates quoted in the text (per cent of income per ten percentage points of adoption, absolute value)
+set_macros({"tenCsdl": f"{10 * est['CS-DL']['b'][J_INET]:.1f}", "tenPmg": f"{10 * est['PMG']['b'][J_INET]:.1f}",
+            "tenIfeAbs": f"{abs(10 * ife_['b'][J_INET]):.1f}", "tenCupfmAbs": f"{abs(10 * cup_['b'][J_INET]):.1f}"})
+
 # =============================== PMG likelihood profile in the Internet coefficient ===============================
 grid = np.round(np.arange(-1.6, 2.21, 0.05), 3)
 prof = E.pmg_profile(Yd, Xd, J_INET, grid, n_random=10)
@@ -470,12 +477,12 @@ ax = axs[0]
 ax.plot(grid, 2 * (llmax - ll), color=ps.BLUE, lw=1.4)
 ax.axhline(3.841, color=ps.RED, lw=0.9, ls="--", label="$\\chi^2_1$ 95% critical value")
 ax.axvspan(*wald, color=ps.ORANGE, alpha=0.15, label="Wald 95% interval")
-ax.set_ylim(0, 25); ax.set_xlabel("Internet coefficient $\\theta_d$ (other coefficients re-maximised)"); ax.set_ylabel("LR statistic")
+ax.set_ylim(0, 25); ax.set_xlabel("Internet coefficient $\\theta_d$"); ax.set_ylabel("LR statistic")
 ax.set_title("(a) Profile likelihood-ratio statistic", fontsize=8.5); ax.legend(fontsize=6.5)
 ax = axs[1]
 im = ax.imshow(phis.T, aspect="auto", cmap="RdBu_r", vmin=-0.8, vmax=0.8, extent=[grid[0], grid[-1], N - 0.5, -0.5])
 ax.set_yticks(range(N)); ax.set_yticklabels(ids, fontsize=6)
-ax.set_xlabel("Internet coefficient $\\theta_d$"); ax.set_title("(b) Country adjustment speeds $\\hat\\phi_i$ along the profile", fontsize=8.5)
+ax.set_xlabel("Internet coefficient $\\theta_d$"); ax.set_title("(b) Country adjustment speeds $\\hat\\phi_i$", fontsize=8.5)
 fig.colorbar(im, ax=ax, fraction=0.04)
 fig.tight_layout()
 ps.save(fig, FIG / "fig_pmg_profile.pdf")
